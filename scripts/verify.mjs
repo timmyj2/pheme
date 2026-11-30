@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 
 const steps = [
+  ["docs and versions agree", "node", ["scripts/check-docs.mjs"]],
   ["lint", "npm", ["run", "lint"]],
   ["typecheck", "npm", ["run", "typecheck"]],
   ["unit and integration tests", "npm", ["test"]],

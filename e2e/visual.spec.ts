@@ -4,7 +4,7 @@
  * Run:      npm run build && npm run visual        (set PW_EXECUTABLE_PATH or PW_CHANNEL like the smoke tests)
  * Output:   e2e/visual-out/<state>.png               Pheme at 1390x754, deviceScaleFactor 1.4388 (2000px wide, like the references), dark theme (THEME below)
  *           e2e/visual-out/compare-<state>.png       reference (left) beside Pheme (right), same height, labelled
- * States:   chat, capabilities, settings, right-panel, approval, composer. Reference shots live in docs/visual/hermes-reference/.
+ * States:   chat, capabilities, settings, right-panel, changes, approval, composer. Reference shots live in docs/visual/hermes-reference/.
  *
  * It starts Pheme in fake mode on a throwaway data folder (playwright.visual.config.ts), seeds chats, skills and a throwaway
  * git repo, and fails only when a state cannot be reached, never on a visual difference. Time is frozen (page.clock),
@@ -191,6 +191,14 @@ test("right-panel", async ({ page }) => {
   // The whole window, like the reference: the docked right column (file tree by default, Changes as the second tab) beside the chat.
   await expect(tid(page, "right-panel")).toBeVisible();
   files["right-panel"] = await shoot(page, "right-panel");
+});
+
+test("changes", async ({ page }) => {
+  await visit(page, `#/chat/${mainChat}`);
+  await page.getByRole("button", { name: "Show the right panel" }).click();
+  await page.getByRole("tab", { name: /^Changes/ }).click();
+  await expect(tid(page, "right-panel")).toBeVisible();
+  files.changes = await shoot(page, "changes");
 });
 
 test("approval", async ({ page }) => {
