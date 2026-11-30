@@ -1,6 +1,6 @@
 {
   "name": "pheme",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -21,6 +21,8 @@
     "dev:fake": "node --experimental-strip-types packages/server/src/main.ts --fake",
     "e2e": "playwright test",
     "visual": "playwright test -c playwright.visual.config.ts",
+    "check:docs": "node scripts/check-docs.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "verify": "node scripts/verify.mjs"
   },
   "devDependencies": {

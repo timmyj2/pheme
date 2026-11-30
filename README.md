@@ -1,6 +1,6 @@
 # Pheme
 
-![Pheme: a chat with an attached image, the context meter, and the Changes panel with branches and a pull request's checks (demo data)](docs/screenshot.png)
+![Pheme: the tab strip, Sessions and Agents rail, a chat with a markdown reply, and the status bar (demo data)](docs/screenshot.png)
 
 A local web app for agentic work on top of [GitHub Copilot CLI](https://github.com/github/copilot-cli):
 chat with a session list, skills and memory that improve themselves, sub-agents, scheduled jobs, and approval cards before anything risky runs.
@@ -19,9 +19,9 @@ chat with a session list, skills and memory that improve themselves, sub-agents,
    npm i -g @github/copilot@1.0.112
    ```
 3. **Sign in to Copilot.** Type `copilot` and press Enter. When it starts, type `/login` and follow the steps in your browser. Then close it (press Ctrl+C twice).
-4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.3.0.zip`.
+4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.4.0.zip`.
 5. **Unzip it.** Right-click the zip, choose **Extract All**, and pick a folder you'll remember, for example `C:\Users\<you>\pheme`. If Windows blocks the files, right-click the zip first, choose **Properties**, tick **Unblock**, click OK, then extract.
-6. **Check everything works.** Open the unzipped `pheme-v0.3.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
+6. **Check everything works.** Open the unzipped `pheme-v0.4.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
 
 **Every day**
 
@@ -42,20 +42,30 @@ Try it without Copilot: `node pheme.mjs --fake` (a scripted fake engine; type `s
 
 Options: `--port <n>`, `--no-open`, `--data-dir <path>`, `--fake`.
 
+## Screenshots
+
+Demo data in fake mode, not real chats.
+
+| | |
+|---|---|
+| ![Changes panel: branch, changed files and the commit box](docs/screenshots/changes.png) **Changes:** pick files, commit, push, open a pull request. | ![Approval card with Reject, Allow this session and Run](docs/screenshots/approval.png) **Approvals:** nothing risky runs until you say so. |
+| ![Capabilities page: skills as cards, with Memory, Prompts and Agents tabs](docs/screenshots/capabilities.png) **Capabilities:** skills, memory, prompts and agents. | ![Settings: model, chat, appearance, notifications, shortcuts, backup, safety and learning loops](docs/screenshots/settings.png) **Settings:** searchable, grouped on the left. |
+
 ## What it does
 
-- **Chat:** sidebar with search, pin and archive. Shell commands and file edits show an approval card (Allow once / Allow for this chat / Deny). Reads run without asking. Settings has an **Auto-approve all** switch, off by default.
+- **Look and layout:** a tab strip across the top (drag to reorder), a left rail with **Sessions** and **Agents**, a docked right panel (**Files** and **Changes**) and a status bar with the version and text-size buttons. Default theme is gold on navy; every control has a visible focus ring and the app honours reduced motion.
+- **Chat:** session list with search, pin, archive and projects. The reply is markdown with tables and code cards, tool steps collapse into a short summary, and the composer shows a status line for your branch and changed files. Type while Pheme is replying to queue a follow-up. Shell commands and file edits show an approval card (Allow once / Allow for this chat / Deny). Reads run without asking. Settings has an **Auto-approve all** switch, off by default.
 - **Memory:** two small stores (user profile, environment) loaded into every new chat. View and edit them on the Memory page. Every 10 user messages a background review saves new facts.
 - **Skills:** reusable procedures in `~/.pheme/skills`. After a turn with 10+ tool steps, a background review saves or patches a skill.
 - **Skill curator:** every 7 days (while Pheme is open) overlapping skills are merged and long-unused ones archived. Nothing is deleted; archives live in `skills/.archive`.
 - **Agents:** the model can start sub-agents in their own sessions (up to 3 at once) and shows each as a card. Saved agent profiles are also handed to Copilot as custom agents.
 - **Scheduled jobs:** daily, every-N-minutes or one-time prompts. Jobs run only while Pheme is open; a missed job runs once at start. A job can run commands or edit files only if you allowed that when you created it.
-- **Appearance:** 11 themes with light/dark/system modes. **Ctrl+K** opens the command palette. Shortcuts can be changed in Settings.
-- **Projects and Git:** give a chat a project folder; Copilot works there. The **Changes** panel shows changed files and diffs, and lets you commit (you pick the files and confirm; it never commits on `main` without a new branch, and asks before committing anything that looks like a secret), undo the last commit, push, and open a pull request with the GitHub CLI (`gh`). It never force-pushes. Without `gh`, it offers a link to open the pull request on GitHub.
+- **Appearance:** 12 themes with light/dark/system modes. **Ctrl+K** opens the command palette and **Alt+N** starts a new session. Shortcuts and text size can be changed in Settings.
+- **Projects and Git:** give a chat a project folder; Copilot works there. The **Changes** tab in the right panel shows changed files and diffs, and lets you commit (you pick the files and confirm; it never commits on `main` without a new branch, and asks before committing anything that looks like a secret), undo the last commit, push, and open a pull request with the GitHub CLI (`gh`). It never force-pushes. Without `gh`, it offers a link to open the pull request on GitHub.
 - **Branches and stash:** switch or create branches from the Changes panel. If a switch would overwrite your unsaved work, Pheme asks first and can set the work aside (stash) for you; restoring is one click. Nothing is ever discarded.
 - **Pull request status:** once a pull request is open, the panel shows each check (failing ones first), the review state and whether it can merge. It refreshes while checks are running.
-- **Attachments:** attach images (PNG, JPG, GIF, WebP, up to 5 MB) and plain-text or code files (up to 512 KB), by the 📎 button, drag and drop, or pasting a screenshot. Up to 5 per message; text files go into the message itself, so they count toward the model's context (512 KB together at most). Files that look like secrets (`.env`, keys, credentials) are refused. Attachments are sent once any reply in progress has finished.
-- **Prompt library:** save messages you reuse (Prompts page, or "Save this message as a prompt" in the 📋 menu). Insert one with the 📋 button or by typing `/`. Write `{{like this}}` for a blank; the first one is selected for you to type over. A prompt can be limited to one project folder.
+- **Attachments:** attach images (PNG, JPG, GIF, WebP, up to 5 MB) and plain-text or code files (up to 512 KB), by the **+** button in the composer, drag and drop, or pasting a screenshot. Up to 5 per message; text files go into the message itself, so they count toward the model's context (512 KB together at most). Files that look like secrets (`.env`, keys, credentials) are refused. Attachments are sent once any reply in progress has finished.
+- **Prompt library:** save messages you reuse (Prompts page, or "Save this message as a prompt" in the composer's saved-prompts list). Insert one from the **+** button (Saved prompts) or by typing `/`. Write `{{like this}}` for a blank; the first one is selected for you to type over. A prompt can be limited to one project folder.
 - **Context meter:** shows how full the model's memory is for this chat (for example "105k / 128k"), and warns in words as it fills.
 - **Install as an app:** in Chrome or Edge, use the install icon in the address bar (or the menu, "Install Pheme"). The installed window remembers the last access key, so after starting Pheme once with the launcher you can open the app directly. If the key is out of date it tells you to start Pheme again. Pheme has no service worker, so nothing is cached.
 - **Per-chat model**, **export a chat to Markdown**, and **search inside message text**.
@@ -71,6 +81,8 @@ npm run build          # dist/pheme.mjs
 npm run smoke          # runs the built file alone in an empty folder, fake mode
 npm run e2e            # browser tests (Playwright); set PW_CHANNEL=chrome to use an installed Chrome
 npm run verify         # every check CI runs, in order, stopping at the first failure (add -- --e2e for the browser tests)
+npm run check:docs     # versions, README zip name and screenshot files agree
+npm run screenshots    # rebuild and retake the README screenshots from demo data
 node dist/pheme.mjs --fake
 ```
 
