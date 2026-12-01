@@ -90,3 +90,4 @@ One line each: **decision** — why. The owner reviews these.
   - Setting "Collapse thinking by default" (`collapseThinking`, default off) removes the live preview only.
 
 - 2026-11-28 (item 15): one reduced-motion kill switch lives in `tokens.css`; component-level reduced-motion rules remain only where they set a static fallback. Looping animations pause on `visibilitychange` through the `data-renderer-animations-paused` attribute. Scaffold text is 0.7 opacity (Hermes README floor).
+- **Logo is an original open P plus one echo stroke, with the word Pheme** — the initial of the name, drawn as a report still leaving. In the app the ink is `--dt-primary` so it follows every theme; the favicon and PWA icons are the same drawing on a navy tile (light tile when the system is light). No third-party mark.

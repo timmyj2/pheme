@@ -61,7 +61,6 @@
 
 /* Empty chat intro. */
 .empty { margin: auto; padding: 8vh 0; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; }
-.empty-mark { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: var(--dt-primary); }
 .empty-title { font-size: 22px; color: var(--dt-muted-foreground); }
 
 /* Thinking disclosure (components/thread/Thinking.tsx). Shimmer and caret motion stop under reduced motion. */

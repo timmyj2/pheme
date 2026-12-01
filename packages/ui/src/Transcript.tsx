@@ -16,6 +16,7 @@ import { ScrollToBottom } from "./components/thread/ScrollToBottom.tsx";
 import { Thinking } from "./components/thread/Thinking.tsx";
 import { WorkingRow } from "./components/thread/WorkingRow.tsx";
 import { formatDuration, groupTurns, turnMs, type Turn } from "./components/thread/turns.ts";
+import { Logo } from "./logo.tsx";
 import "./components/thread/thread.css";
 
 /** Long chats render only the most recent events; older ones load on request. */
@@ -189,7 +190,7 @@ export function Transcript(props: Props) {
           {!loaded && <div className="skeleton" aria-label="Loading chat"><i /><i /><i /></div>}
           {empty && (
             <div className="empty">
-              <div className="empty-mark">Pheme</div>
+              <Logo size={36} />
               <div className="empty-title">What can I help with?</div>
               <div className="suggestions">
                 {SUGGESTIONS.map((s) => <button key={s} className="chip" onClick={() => props.onSuggest(s)}>{s}</button>)}

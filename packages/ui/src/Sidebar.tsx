@@ -8,6 +8,7 @@ import { useBindings } from "./useBindings.ts";
 import { TID } from "./testids.ts";
 import { SectionLabel } from "./components/ui/rail.tsx";
 import { IconFilter, IconFolder, IconHome, IconLayoutSidebarLeftCollapse, IconPin, IconSearch } from "./lib/icons.ts";
+import { Logo } from "./logo.tsx";
 
 /** Rows rendered before "Show more": keeps the sidebar fast with thousands of chats. */
 export const ROW_LIMIT = 150;
@@ -314,10 +315,7 @@ export function Sidebar(props: {
   return (
     <aside className="sidebar flex h-full min-h-0 w-full flex-col gap-1 overflow-hidden bg-sidebar px-2.5 pb-2 pt-1 text-sidebar-foreground" aria-label="Sidebar">
       <div className="flex h-7 items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground/80">
-          <img src="/icon.svg" alt="" width={16} height={16} />
-          Pheme
-        </span>
+        <Logo size={16} />
         <button className="icon-btn rounded border-0 bg-transparent p-1 text-muted-foreground hover:text-foreground" aria-label="Hide sidebar" title="Hide sidebar" onClick={props.onToggleSidebar}>
           <IconLayoutSidebarLeftCollapse className="size-4" aria-hidden="true" />
         </button>

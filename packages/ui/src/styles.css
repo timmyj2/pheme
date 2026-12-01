@@ -5,6 +5,10 @@
 html, body, #root { height: 100%; margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .muted { color: var(--dt-muted-foreground); }
+.pheme-logo { display: inline-flex; align-items: center; color: var(--dt-foreground); line-height: 1; }
+.pheme-logo .pheme-mark { color: var(--dt-primary); display: block; flex: none; }
+.pheme-word { font-weight: 600; letter-spacing: -0.03em; }
+.fatal h1 { margin: 0; font: inherit; }
 .small { font-size: 12px; }
 .over { color: var(--dt-destructive-text); }
 .fatal { height: 100%; display: grid; place-content: center; text-align: center; gap: 8px; }

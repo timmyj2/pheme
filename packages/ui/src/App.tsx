@@ -23,6 +23,7 @@ import { THEMES, applyTheme, parseTheme, themeValue } from "./themes/presets.ts"
 import { useToast } from "./toast.tsx";
 import { useRoute, type View } from "./router.ts";
 import { TID } from "./testids.ts";
+import { Logo } from "./logo.tsx";
 
 const TEXT_STEPS = [80, 90, 100, 110, 125];
 /** Chat text scale (transcript and composer) when the person has not chosen one. */
@@ -313,7 +314,7 @@ export function App() {
   if (conn.status === "unauthorized" || (!state && conn.error)) {
     return (
       <div className="fatal">
-        <h1>Pheme</h1>
+        <h1><Logo size={28} /></h1>
         <p>{conn.status === "unauthorized" ? (isInstalledApp() ? "This app window's access key is out of date." : "This tab's access key is no longer valid.") : conn.error}</p>
         <p className="muted">{isInstalledApp()
           ? "Pheme makes a new key each time it starts. Start Pheme again (start-pheme, or the terminal command you used). It opens a browser tab that refreshes the key, then press Try again here."
@@ -322,7 +323,7 @@ export function App() {
       </div>
     );
   }
-  if (!state) return <div className="fatal muted" role="status">Loading…</div>;
+  if (!state) return <div className="fatal" role="status"><Logo size={28} /><p className="muted">Loading…</p></div>;
 
   const view: View = route.view;
   const offline = conn.status === "offline";
