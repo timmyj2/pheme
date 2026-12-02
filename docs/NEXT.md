@@ -1,6 +1,6 @@
 # After v0.8.0
 
-Appearance gallery shipped in v0.8.0. Plan card, approval details and the context pill shipped in v0.9.0. Still open: a full Theme Studio contrast slider, image backgrounds, syntax colours, a unified activity stream, inbox, layout templates and the compact log.
+v0.8.0 shipped the theme gallery and local looks. v0.9.0 shipped the plan card, approval details and the context pill. v0.10.0 shipped routine filters, the auto-approve strip and Simple/Advanced. Still open: Theme Studio contrast slider, image backgrounds, syntax colours, a unified activity stream, an inbox, pane templates, a compact log and per-child stop.
 
 # Current queue: Hermes UI match (owner decision 2026-11-28)
 

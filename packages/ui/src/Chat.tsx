@@ -133,6 +133,12 @@ export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaul
         onSuggest={(t) => composerRef.current?.set(t)}
         onOpenChat={onOpenChat}
       />
+      {refreshChrome && autoApprove && (
+        <div className="banner warn" data-testid="auto-banner" role="status">
+          Auto-approve is on. Pheme will not ask before running commands or editing files.
+          <button type="button" className="link" onClick={() => onAutoApprove?.(false)}>Switch to Ask</button>
+        </div>
+      )}
       <ContextMeter events={chat.events} />
       <Composer
         ref={composerRef}

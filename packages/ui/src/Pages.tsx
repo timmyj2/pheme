@@ -15,7 +15,7 @@ import { api, type BootstrapState, type CuratorState, type MemoryState, type Mod
 import { useToast } from "./toast.tsx";
 import { ACCENTS, exportLook, importLook, patchLook, readAccent, readDensity, readLook, saveAccent, saveDensity, type AccentId, type BackgroundId, type BubbleStyle, type Look, type MotionChoice, type ReadingWidth } from "./appearance.ts";
 import { ThemeGallery } from "./components/appearance/gallery.tsx";
-import { readShell, saveShell } from "./shell-mode.ts";
+import { readInterface, readShell, saveInterface, saveShell, type InterfaceMode } from "./shell-mode.ts";
 import { TID } from "./testids.ts";
 import { CapabilitiesTabs } from "./components/page/capabilities-tabs.tsx";
 import { PageHeader } from "./components/page/page-header.tsx";
@@ -627,6 +627,17 @@ function LookExtras() {
   );
 }
 
+function InterfaceButtons() {
+  const [mode, setMode] = useState<InterfaceMode>(readInterface);
+  const pick = (next: InterfaceMode) => { saveInterface(next); setMode(next); };
+  return (
+    <div className="flex gap-1" role="radiogroup" aria-label="Interface mode">
+      <button type="button" role="radio" aria-checked={mode === "simple"} className="btn" onClick={() => pick("simple")}>Simple</button>
+      <button type="button" role="radio" aria-checked={mode === "advanced"} className="btn" onClick={() => pick("advanced")}>Advanced</button>
+    </div>
+  );
+}
+
 function LayoutRow({ onWhatMoved }: { onWhatMoved: () => void }) {
   const [shell, setShell] = useState(readShell);
   return (
@@ -638,6 +649,7 @@ function LayoutRow({ onWhatMoved }: { onWhatMoved: () => void }) {
         <div className="flex flex-wrap gap-1">
           <button type="button" className="btn" onClick={() => { const next = shell === "refresh" ? "classic" : "refresh"; saveShell(next); setShell(next); }}>{shell === "refresh" ? "Use the previous layout" : "Use the new layout"}</button>
           <button type="button" className="btn" onClick={onWhatMoved}>What moved</button>
+          <InterfaceButtons />
         </div>
       }
     />

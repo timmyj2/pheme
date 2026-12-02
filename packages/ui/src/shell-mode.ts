@@ -25,3 +25,15 @@ export function whatMovedSeen(): boolean {
 export function markWhatMovedSeen(): void {
   try { localStorage.setItem(MOVED_KEY, "seen"); } catch { /* private mode */ }
 }
+
+const LAYOUT_KEY = "pheme-interface-mode";
+export type InterfaceMode = "simple" | "advanced";
+
+export function readInterface(): InterfaceMode {
+  try { return localStorage.getItem(LAYOUT_KEY) === "simple" ? "simple" : "advanced"; } catch { return "advanced"; }
+}
+
+export function saveInterface(mode: InterfaceMode): void {
+  try { localStorage.setItem(LAYOUT_KEY, mode); } catch { /* private mode */ }
+  document.documentElement.dataset.interface = mode;
+}

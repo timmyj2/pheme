@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { applyAppearance } from "./appearance.ts";
-import { readShell } from "./shell-mode.ts";
+import { readInterface, readShell } from "./shell-mode.ts";
 import { initToken } from "./api.ts";
 import { ToastProvider } from "./toast.tsx";
 import "./tailwind.css";
@@ -11,6 +11,7 @@ import "./app.css";
 
 initToken();
 document.documentElement.dataset.shell = readShell();
+document.documentElement.dataset.interface = readInterface();
 applyAppearance();
 // Looping animations pause while the window is hidden (tokens.css reads this attribute).
 const syncAnimationPause = () => document.documentElement.toggleAttribute("data-renderer-animations-paused", document.hidden);

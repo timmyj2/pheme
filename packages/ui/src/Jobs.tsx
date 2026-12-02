@@ -29,6 +29,7 @@ export function JobsPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
   const toast = useToast();
   const [loadError, setLoadError] = useState("");
   const [confirm, setConfirm] = useState<Job | null>(null);
+  const [filter, setFilter] = useState<"all" | "attention" | "scheduled" | "paused">("all");
   const load = () => { api.jobs().then((j) => { setJobs(j); setLoadError(""); }).catch((e: Error) => setLoadError(e.message)); };
   useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, []);
 
@@ -92,9 +93,17 @@ export function JobsPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
       </div>
       <div className="panel">
         <h3>Your routines</h3>
+        <div className="row" role="tablist" aria-label="Routine filters">
+          {(["all", "attention", "scheduled", "paused"] as const).map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={filter === id} className="btn" onClick={() => setFilter(id)}>{id === "all" ? "All" : id === "attention" ? "Needs attention" : id === "scheduled" ? "Scheduled" : "Paused"}</button>
+          ))}
+        </div>
+        {jobs.some((j) => j.lastStatus === "error") && (
+          <p className="over small" role="status">A routine failed its last run. It will try again at the next scheduled time. Pheme only runs routines while it is open.</p>
+        )}
         {loadError && jobs.length === 0 && <LoadError error={loadError} onRetry={load} />}
         {jobs.length === 0 && <p className="muted small">No jobs yet.</p>}
-        {jobs.map((j) => {
+        {jobs.filter((j) => filter === "all" || (filter === "attention" ? j.lastStatus === "error" : filter === "paused" ? !j.enabled && j.lastStatus !== "error" : j.enabled && j.lastStatus !== "error")).map((j) => {
           const late = overdueSince(j, now);
           return (
             <div key={j.id} className="job">

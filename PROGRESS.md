@@ -124,6 +124,10 @@ Verified on Linux: `npm run verify` (check:docs, lint, typecheck, 742 unit tests
 Replaced the open-P logo with the graph mark: a monoline capital P, five linked nodes in the bowl, a cursor square under the stem, and the lowercase wordmark pheme in JetBrains Mono. The mark stays emerald on light themes and mint on dark ones; the word follows the theme text colour. Same drawing on the favicon and the install icons (slate tile, light tile when the system is light). Sidebar, empty chat, loading screen and signed-out screen all use it.
 Verified on Linux: check:docs, lint, typecheck, unit tests, build, smoke, verify, and `npm run screenshots` (7 visual states; the harness has no pixel baseline). Not re-run: Playwright e2e (the settings-search test is still the known order-dependent failure), Windows, real Copilot, real GitHub PRs.
 
+## v0.10.0 (2026-12-02)
+Routines can be filtered (All, Needs attention, Scheduled, Paused) and a failed last run shows a banner. Auto-approve shows a strip with Switch to Ask. Simple mode hides the Files and Changes panel; Advanced is the default. Stored on this device only.
+Verified on Linux with the full check run and screenshots. Not re-run: Playwright e2e (settings-search remains order-dependent), Windows, real Copilot. Skipped from the brief: inbox page, split view, items pane, compact log, and per-child stop, because those need more server state than this pass added.
+
 ## v0.9.0 (2026-12-02)
 Agent transcript. A Plan card shows the model's todo list with a running count and collapses when every item is done. Approval cards add View details (kind and command) and keep Allow once, Allow this session and Deny. The context meter is a pill that opens a short explanation. No per-segment token split, because the engine only reports a total.
 Verified on Linux with the full check run and screenshots. Not re-run: Playwright e2e (settings-search remains order-dependent), Windows, real Copilot.
