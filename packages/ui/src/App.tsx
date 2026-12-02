@@ -26,27 +26,22 @@ import { TID } from "./testids.ts";
 import { Logo } from "./logo.tsx";
 import { IconRail } from "./IconRail.tsx";
 import { WhatMoved } from "./WhatMoved.tsx";
-import { applyAppearance } from "./appearance.ts";
+import { applyAppearance, FONT_SCALES, patchLook, readLook, type FontScale } from "./appearance.ts";
 import { readShell, saveShell, whatMovedSeen, type ShellMode } from "./shell-mode.ts";
 
-const TEXT_STEPS = [80, 90, 100, 110, 125];
+const TEXT_STEPS = FONT_SCALES.map(Number);
 /** Chat text scale (transcript and composer) when the person has not chosen one. */
 export const DEFAULT_TEXT_SCALE = 110;
 export function applyTextScale(percent?: number) {
-  let raw = percent;
-  if (raw == null) {
-    try { raw = Number(localStorage.getItem("pheme-text-scale") || String(DEFAULT_TEXT_SCALE)); } catch { raw = DEFAULT_TEXT_SCALE; }
-  }
+  const raw = percent ?? Number(readLook().fontScale);
   const n = TEXT_STEPS.includes(raw) ? raw : DEFAULT_TEXT_SCALE;
   document.documentElement.style.setProperty("--chat-text-scale", String(n / 100));
 }
 export function bumpTextScale(dir: -1 | 1) {
-  let cur = DEFAULT_TEXT_SCALE;
-  try { cur = Number(localStorage.getItem("pheme-text-scale") || String(DEFAULT_TEXT_SCALE)); } catch { /* blocked storage: stay at the default */ }
+  const cur = Number(readLook().fontScale);
   const i = Math.max(0, TEXT_STEPS.indexOf(cur));
-  const next = TEXT_STEPS[Math.max(0, Math.min(TEXT_STEPS.length - 1, i + dir))] ?? 100;
-  try { localStorage.setItem("pheme-text-scale", String(next)); } catch { /* private mode: this tab still changes */ }
-  applyTextScale(next);
+  const next = TEXT_STEPS[Math.max(0, Math.min(TEXT_STEPS.length - 1, i + dir))] ?? DEFAULT_TEXT_SCALE;
+  patchLook({ fontScale: String(next) as FontScale });
 }
 
 const NARROW = "(max-width: 820px)";
@@ -132,6 +127,15 @@ export function App() {
 
   // Theme: apply now, and follow the OS when set to "Match system".
   const themeValueNow = state?.settings.theme;
+  useEffect(() => {
+    const repaint = () => {
+      if (themeValueNow) applyTheme(themeValueNow);
+      applyAppearance();
+    };
+    window.addEventListener("pheme-look", repaint);
+    return () => window.removeEventListener("pheme-look", repaint);
+  }, [themeValueNow]);
+
   useEffect(() => {
     if (!themeValueNow) return;
     applyTheme(themeValueNow);

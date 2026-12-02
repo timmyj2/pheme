@@ -49,9 +49,17 @@ html[data-background="lattice"] .workspace { background-image: radial-gradient(c
 html[data-background="spotlight"] .workspace { background-image: radial-gradient(420px 180px at 50% 100%, color-mix(in srgb, var(--dt-primary) 28%, transparent), transparent); }
 html[data-background="paper"] .workspace { background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--dt-foreground) 5%, transparent) 0 1px, transparent 1px 7px); }
 html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }
-html[data-contrast="increased"] { --dt-border: color-mix(in srgb, var(--dt-foreground) 35%, var(--dt-background)); }
+html[data-contrast="increased"] { --dt-border: color-mix(in srgb, var(--dt-foreground) 55%, var(--dt-background)); --dt-muted-foreground: var(--dt-foreground); }
+html[data-contrast="increased"] .btn, html[data-contrast="increased"] input, html[data-contrast="increased"] select, html[data-contrast="increased"] textarea { border-color: var(--dt-foreground); }
+html[data-transparency="reduced"] *, html[data-transparency="reduced"] *::before, html[data-transparency="reduced"] *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-density="compact"] { --turn-block-gap: 0.4rem; --dt-spacing-mul: 0.85; }
+html[data-density="spacious"] { --turn-block-gap: 1.1rem; --dt-spacing-mul: 1.2; }
+html[data-bg-image="1"] .workspace { position: relative; background-color: transparent; background-image: var(--dt-bg-image); background-size: cover; background-position: center; }
+html[data-bg-image="1"] .workspace::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: color-mix(in srgb, var(--dt-background) calc((100 - var(--dt-image-opacity, 40)) * 1%), transparent); backdrop-filter: blur(var(--dt-image-blur, 0px)); }
+html[data-panel-clear="1"] .sidebar, html[data-panel-clear="1"] .right-panel, html[data-panel-clear="1"] .composer, html[data-panel-clear="1"] .icon-rail { background: color-mix(in srgb, var(--dt-sidebar, var(--dt-background)) calc(var(--dt-panel-alpha) * 1%), transparent); }
 .chat-col, .composer-wrap { max-width: var(--chat-max-width, 860px); margin-inline: auto; width: 100%; }
 body { font-family: var(--ui-font, var(--dt-font-sans)); }
+.md { font-family: var(--chat-font, inherit); }
 @media (max-width: 720px) {
   .shell-refresh .icon-rail { display: none; }
   .shell-refresh .sidebar nav[aria-label="Pages"] { display: flex !important; }

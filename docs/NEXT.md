@@ -1,6 +1,6 @@
 # After v0.8.0
 
-v0.8.0 shipped the theme gallery and local looks. v0.9.0 shipped the plan card, approval details and the context pill. v0.10.0 shipped routine filters, the auto-approve strip and Simple/Advanced. Still open: Theme Studio contrast slider, image backgrounds, syntax colours, a unified activity stream, an inbox, pane templates, a compact log and per-child stop.
+v0.8.0 shipped the theme gallery and local looks. v0.9.0 shipped the plan card, approval details and the context pill. v0.10.0 shipped routine filters, the auto-approve strip and Simple/Advanced. v0.11.0 finished typography, syntax colours, Theme Studio, picture backgrounds and look import. Still open: a unified activity stream, an inbox, a per-chat items pane, a compact log, welcome chips, create-in-chat for routines, and stopping one sub-agent.
 
 # Current queue: Hermes UI match (owner decision 2026-11-28)
 
