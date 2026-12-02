@@ -20,6 +20,10 @@ html:not(.dark) .pheme-logo .pheme-mark { color: #119a63; }
 .shell-refresh .rail-btn { position: relative; display: flex; width: 56px; flex-direction: column; align-items: center; gap: 2px; border: 0; border-radius: 8px; background: transparent; color: var(--dt-muted-foreground); font-size: 9px; padding: 6px 2px; cursor: pointer; }
 .shell-refresh .rail-btn[aria-current="page"] { color: var(--dt-foreground); background: color-mix(in srgb, var(--dt-primary) 16%, transparent); }
 .rail-dot { position: absolute; top: 4px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: #e07a2f; }
+.inbox { position: relative; }
+.rail-count { position: absolute; top: 2px; right: 6px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 99px; background: var(--dt-primary); color: var(--dt-primary-foreground); font-size: 9px; line-height: 14px; text-align: center; }
+.inbox-pop { position: absolute; left: 60px; bottom: 0; width: 240px; z-index: 30; display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--dt-border); border-radius: 8px; background: var(--dt-popover, var(--dt-background)); }
+.inbox-row { border: 0; background: transparent; text-align: left; color: var(--dt-foreground); cursor: pointer; font-size: 12px; padding: 2px 0; }
 .shell-refresh .sidebar nav[aria-label="Pages"] { display: none !important; }
 .shell-refresh .composer { border-radius: 16px; box-shadow: var(--shadow-float); }
 .what-moved { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: color-mix(in srgb, var(--dt-background) 40%, transparent); }
@@ -49,6 +53,10 @@ html[data-background="lattice"] .workspace { background-image: radial-gradient(c
 html[data-background="spotlight"] .workspace { background-image: radial-gradient(420px 180px at 50% 100%, color-mix(in srgb, var(--dt-primary) 28%, transparent), transparent); }
 html[data-background="paper"] .workspace { background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--dt-foreground) 5%, transparent) 0 1px, transparent 1px 7px); }
 html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }
+html[data-transcript="log"] .tool-detail, html[data-transcript="log"] .activity-caret { display: none !important; }
+html[data-transcript="log"] .activity { border: 0; background: transparent; }
+html[data-transcript="log"] .activity-body { display: block; padding: 0; }
+html[data-transcript="log"] .tool-line { border: 0; padding: 0; margin: 0; background: transparent; }
 html[data-contrast="increased"] { --dt-border: color-mix(in srgb, var(--dt-foreground) 55%, var(--dt-background)); --dt-muted-foreground: var(--dt-foreground); }
 html[data-contrast="increased"] .btn, html[data-contrast="increased"] input, html[data-contrast="increased"] select, html[data-contrast="increased"] textarea { border-color: var(--dt-foreground); }
 html[data-transparency="reduced"] *, html[data-transparency="reduced"] *::before, html[data-transparency="reduced"] *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

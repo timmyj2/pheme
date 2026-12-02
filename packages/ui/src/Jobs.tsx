@@ -17,7 +17,7 @@ const KINDS: { id: Kind; label: string }[] = [
   { id: "once", label: "Once" },
 ];
 
-export function JobsPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
+export function JobsPage({ onOpenChat, onCreateInChat }: { onOpenChat: (id: string) => void; onCreateInChat?: (text: string) => void }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [name, setName] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -89,6 +89,7 @@ export function JobsPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
         </label>
         <div className="row">
           <button className="btn primary" disabled={!name.trim() || !prompt.trim()} onClick={() => void create()}>Create routine</button>
+          {onCreateInChat && <button type="button" className="btn" onClick={() => onCreateInChat(`Create a routine${name.trim() ? ` named ${name.trim()}` : ""}${prompt.trim() ? `: ${prompt.trim()}` : "."}`)}>Create in chat</button>}
         </div>
       </div>
       <div className="panel">

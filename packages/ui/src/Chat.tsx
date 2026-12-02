@@ -164,7 +164,7 @@ export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaul
       />
       </div>
       {chatId && projectDir && panelOpen && (
-        <RightPanel chatId={chatId} dir={projectDir} status={git.status} error={git.error} loading={git.loading} busy={chat.busy} onRefresh={() => void git.refresh()} />
+        <RightPanel chatId={chatId} dir={projectDir} status={git.status} error={git.error} loading={git.loading} busy={chat.busy} events={chat.events} onRefresh={() => void git.refresh()} />
       )}
       </div>
     </section>

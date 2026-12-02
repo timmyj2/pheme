@@ -75,6 +75,8 @@ export interface Look {
   imageOpacity: number;
   panelAlpha: number;
   hasImage: boolean;
+  /** Cards keep diffs and shell results. Log is one row per tool call. */
+  transcript: "cards" | "log";
   lightTheme: string;
   darkTheme: string;
   customThemes: CustomTheme[];
@@ -84,7 +86,7 @@ export const DEFAULT_LOOK: Look = {
   accent: "", customAccent: "#119a63", density: "comfortable", radius: 8, width: "comfortable",
   bubbles: "solid", motion: "auto", reduceTransparency: false, contrast: "normal", background: "none",
   blur: 0, uiFont: "system", chatFont: "system", codeFont: "jetbrains", fontScale: "110", lineHeight: "normal",
-  codeTheme: "app", imageOpacity: 40, panelAlpha: 100, hasImage: false, lightTheme: "", darkTheme: "", customThemes: [],
+  codeTheme: "app", imageOpacity: 40, panelAlpha: 100, hasImage: false, transcript: "cards", lightTheme: "", darkTheme: "", customThemes: [],
 };
 
 export interface ThemeFile {
@@ -192,6 +194,7 @@ function sanitizeLook(o: Partial<Look>): Look {
       imageOpacity: clamp(Number(o.imageOpacity ?? DEFAULT_LOOK.imageOpacity), 0, 80),
       panelAlpha: clamp(Number(o.panelAlpha ?? 100), 40, 100),
       hasImage: o.hasImage === true,
+      transcript: o.transcript === "log" ? "log" : "cards",
       lightTheme: typeof o.lightTheme === "string" ? o.lightTheme.slice(0, 40) : "",
       darkTheme: typeof o.darkTheme === "string" ? o.darkTheme.slice(0, 40) : "",
       customThemes: Array.isArray(o.customThemes) ? o.customThemes.map(themeOf).filter((t): t is CustomTheme => !!t).slice(0, 20) : [],
@@ -328,6 +331,7 @@ export function applyAppearance(): void {
   root.dataset.background = look.background;
   root.dataset.contrast = look.contrast;
   root.dataset.codeTheme = look.codeTheme;
+  root.dataset.transcript = look.transcript;
   if (look.reduceTransparency) root.dataset.transparency = "reduced";
   else delete root.dataset.transparency;
   root.style.setProperty("--radius", `${look.radius}px`);

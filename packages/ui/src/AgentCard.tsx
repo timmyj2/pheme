@@ -34,6 +34,9 @@ export function AgentCard({ run, onOpenChat }: { run: AgentRun; onOpenChat?: (id
           {events && events.filter((e) => e.type === "tool_start" || e.type === "tool_end").map((e) => (
             <div key={e.seq} className="small">{e.type === "tool_start" ? `tool: ${e.name}` : `  → ${e.ok ? "ok" : "failed"}`}</div>
           ))}
+          {run.status === "running" && run.source === "session" && (
+            <button type="button" className="btn" onClick={() => void api.stopAgent(run.parentChatId, run.id)}>Stop this agent</button>
+          )}
           {onOpenChat && <div className="small">From chat <button className="link" onClick={() => onOpenChat(run.parentChatId)}>open</button></div>}
         </div>
       )}

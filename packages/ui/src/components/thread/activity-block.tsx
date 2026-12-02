@@ -5,7 +5,8 @@ import { DisclosureCaret } from "../ui/disclosure-caret.tsx";
 import { formatDuration } from "./turns.ts";
 
 export function ActivityBlock({ live, status, summary, children }: { live: boolean; status: string; summary: string; children: ReactNode }) {
-  const [open, setOpen] = useState(live);
+  const log = typeof document !== "undefined" && document.documentElement.dataset.transcript === "log";
+  const [open, setOpen] = useState(live || log);
   const [since] = useState(() => Date.now());
   const [now, setNow] = useState(since);
   useEffect(() => { if (live) setOpen(true); }, [live]);
@@ -21,7 +22,7 @@ export function ActivityBlock({ live, status, summary, children }: { live: boole
         {live && <span className="working-timer">{formatDuration(now - since)}</span>}
         <DisclosureCaret open={open} className="activity-caret" size="0.7rem" />
       </button>
-      {open && <div className="activity-body">{children}</div>}
+      {(open || log) && <div className="activity-body">{children}</div>}
     </div>
   );
 }

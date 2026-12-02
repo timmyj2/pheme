@@ -143,6 +143,7 @@ export const api = {
     return r.blob();
   },
   stop: (id: string) => call<{ ok: boolean }>(`/chats/${id}/stop`, "POST", {}),
+  stopAgent: (chatId: string, runId: string) => call<{ ok: boolean }>(`/chats/${chatId}/agents/${encodeURIComponent(runId)}/stop`, "POST", {}),
   approve: (id: string, approvalId: string, decision: ApprovalDecision) => call<{ ok: boolean }>(`/chats/${id}/approvals/${approvalId}`, "POST", { decision }),
   memory: () => call<MemoryState>("/memory"),
   saveMemory: (store: "memory" | "user", entries: string[]) => call<MemoryState>("/memory", "PUT", { store, entries }),

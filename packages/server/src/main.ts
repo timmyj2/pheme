@@ -9,7 +9,7 @@ import { acquireLock, parsePort } from "./lock.ts";
 import { dataDir } from "./paths.ts";
 import { startServer } from "./server.ts";
 
-const VERSION = "0.12.0";
+const VERSION = "0.13.0";
 
 const HELP = `Pheme ${VERSION}
 

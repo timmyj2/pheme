@@ -42,7 +42,8 @@ export const ToolRow = memo(function ToolRow({ item, defaultOpen = false }: { it
   const diff = useMemo(() => (view.category === "edit" ? diffFromEdit(item.args) : undefined), [view.category, item.args]);
   const stats = diff ? diffStats(diff) : null;
   const duration = toolDuration(item);
-  const [open, setOpen] = useState(defaultOpen || !!diff || (view.category === "run" && !!item.result));
+  const log = typeof document !== "undefined" && document.documentElement.dataset.transcript === "log";
+  const [open, setOpen] = useState(!log && (defaultOpen || !!diff || (view.category === "run" && !!item.result)));
   const command = toolTarget(item.args);
   const code = view.category === "run" ? exitCode(item.result) : undefined;
 

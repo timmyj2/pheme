@@ -22,8 +22,8 @@ Use memory for durable facts about the user or environment. When a skill in the 
 interface Turn {
   abort: AbortController;
   approvals: Map<string, (d: ApprovalDecision) => void>;
-  /** Abort controllers of sub-agent sessions started during this turn. */
-  children: Set<AbortController>;
+  /** Abort controllers of sub-agent sessions started during this turn, keyed by the run id. */
+  children: Map<string, AbortController>;
   done: Promise<void>;
 }
 
@@ -182,16 +182,24 @@ export class App {
     if (!meta || meta.hidden) throw new Error("no such chat");
     if (this.turns.has(chatId)) throw new Error("this chat is still working");
     const abort = new AbortController();
-    const turn: Turn = { abort, approvals: new Map(), children: new Set(), done: Promise.resolve() };
+    const turn: Turn = { abort, approvals: new Map(), children: new Map(), done: Promise.resolve() };
     this.turns.set(chatId, turn);
     turn.done = this.runTurn(chatId, meta, text, turn, attached).finally(() => this.turns.delete(chatId));
+  }
+
+  /** Stop one sub-agent started by this chat. The parent turn keeps going. */
+  stopChild(chatId: string, runId: string): boolean {
+    const child = this.turns.get(chatId)?.children.get(runId);
+    if (!child) return false;
+    child.abort();
+    return true;
   }
 
   stop(chatId: string): void {
     const t = this.turns.get(chatId);
     if (!t) return;
     t.abort.abort();
-    for (const c of t.children) c.abort();
+    for (const c of t.children.values()) c.abort();
     for (const resolve of t.approvals.values()) resolve("deny");
   }
 
@@ -298,7 +306,7 @@ export class App {
     const run: AgentRun = { id: randomUUID(), parentChatId, name: profile?.name ?? "agent", task: task.slice(0, 2000), source: "session", status: "running", startedAt: Date.now(), endedAt: null, result: "" };
     this.emitRun(run);
     const abort = new AbortController();
-    parent.children.add(abort);
+    parent.children.set(run.id, abort);
     await this.agentSlots.acquire();
     let session: EngineSession | undefined;
     try {
@@ -339,7 +347,7 @@ export class App {
       throw e;
     } finally {
       this.agentSlots.release();
-      parent.children.delete(abort);
+      parent.children.delete(run.id);
       await session?.close().catch(() => {});
     }
   }

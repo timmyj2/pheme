@@ -32,7 +32,7 @@ describe("Transcript", () => {
   it("shows a loading skeleton until the chat has loaded", () => {
     render(<Transcript {...props({ loaded: false })} />);
     expect(screen.getByLabelText("Loading chat")).toBeInTheDocument();
-    expect(screen.queryByText("What can I help with?")).toBeNull();
+    expect(screen.queryByText("Welcome")).toBeNull();
   });
 
   it("renders messages, copies them, and offers 'Try again' only on the latest reply when idle", async () => {

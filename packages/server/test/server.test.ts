@@ -98,6 +98,7 @@ describe("server", () => {
     app.send(chat.id, "agent do a thing");
     await app.drain();
     expect((await (await call("/api/agents")).json())[0]).toMatchObject({ status: "done" });
+    expect((await call(`/api/chats/${chat.id}/agents/missing/stop`, { method: "POST", body: "{}" })).status).toBe(404);
     await call("/api/agent-profiles/critic", { method: "DELETE" });
     expect(await (await call("/api/agent-profiles")).json()).toEqual([]);
   });

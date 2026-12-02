@@ -247,6 +247,44 @@ test("approval", async ({ page }) => {
   await tid(page, "approval-deny").click(); // leave nothing pending
 });
 
+test("welcome", async ({ page }) => {
+  await visit(page, "#/");
+  await expect(page.getByText("Welcome")).toBeVisible();
+  await expect(page.getByRole("button", { name: "What can you do?" })).toBeVisible();
+  files.welcome = await shoot(page, "welcome");
+});
+
+test("inbox", async ({ page }) => {
+  await visit(page, "#/");
+  const chat = await (await api(page, "POST", "/api/chats", {})).json() as { id: string };
+  await api(page, "PATCH", `/api/chats/${chat.id}`, { title: "Needs a look" });
+  await api(page, "POST", `/api/chats/${chat.id}/messages`, { text: "run npm test" });
+  await visit(page, `#/chat/${chat.id}`);
+  await expect(page.getByTestId("inbox-count")).toBeVisible();
+  await page.getByRole("button", { name: /Inbox/ }).click();
+  await expect(page.getByTestId("inbox")).toBeVisible();
+  files.inbox = await shoot(page, "inbox");
+  await tid(page, "approval-deny").click();
+});
+
+test("items", async ({ page }) => {
+  await visit(page, `#/chat/${activityChat}`);
+  await page.getByRole("button", { name: "Show the right panel" }).click();
+  await page.getByRole("tab", { name: "Items" }).click();
+  await expect(page.getByTestId("items-pane")).toContainText("src/game.ts");
+  files.items = await shoot(page, "items", page.getByTestId("items-pane"));
+});
+
+test("log", async ({ page }) => {
+  await visit(page, `#/chat/${activityChat}`);
+  await page.evaluate(() => localStorage.setItem("pheme-appearance-v2", JSON.stringify({ transcript: "log", fontScale: "110" })));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-transcript", "log");
+  await expect(page.getByText("Ran command")).toBeVisible();
+  await expect(page.locator(".tool-detail")).toHaveCount(0);
+  files.log = await shoot(page, "log");
+});
+
 test("composer", async ({ page }) => {
   await visit(page, `#/chat/${mainChat}`);
   await page.locator("input[type=file]").setInputFiles({ name: "notes.md", mimeType: "text/markdown", buffer: Buffer.from("# Notes\nreset flow\n") });

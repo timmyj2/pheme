@@ -371,7 +371,7 @@ export function App() {
     <div className={shellClass} data-testid={TID.shell} data-drawer-open={drawer ? "true" : undefined} data-sidebar-hidden={hidden ? "true" : undefined}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       <div className="workspace">
-      {isRefresh && <IconRail view={view} attention={chats.some((c) => c.waiting)} onView={(v) => go(v === "skills" ? { view: "skills", name: null } : v === "chat" ? { view: "chat", chatId: activeId } : ({ view: v } as never))} />}
+      {isRefresh && <IconRail view={view} attention={chats.some((c) => c.waiting)} chats={chats} onOpenChat={openChat} onView={(v) => go(v === "skills" ? { view: "skills", name: null } : v === "chat" ? { view: "chat", chatId: activeId } : ({ view: v } as never))} />}
       <div className="sidebar-wrap" data-testid={TID.sidebarWrap}>
         <Sidebar
           chatWord={isRefresh ? "Chats" : undefined}
@@ -450,7 +450,7 @@ export function App() {
           {view === "memory" && <MemoryPage />}
           {view === "agents" && <AgentsPage onOpenChat={openChat} />}
           {view === "prompts" && <PromptsPage />}
-          {view === "jobs" && <JobsPage onOpenChat={openChat} />}
+          {view === "jobs" && <JobsPage onOpenChat={openChat} onCreateInChat={(text) => void createAndSend(text)} />}
           {view === "settings" && <SettingsPage state={state} onChange={(settings) => conn.setState({ ...state, settings })} onClose={() => go({ view: "chat", chatId: null })} />}
         </ErrorBoundary>
       </main>

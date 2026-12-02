@@ -243,6 +243,9 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
         app.stop(id);
         return json(res, 200, { ok: true });
       }
+      if (seg[2] === "agents" && seg[4] === "stop" && seg[3] && m === "POST") {
+        return json(res, app.stopChild(id, seg[3]) ? 200 : 404, { ok: true });
+      }
       if (seg[2] === "approvals" && seg[3] && m === "POST") {
         const d = body.decision as ApprovalDecision;
         if (d !== "once" && d !== "chat" && d !== "deny") return json(res, 400, { error: "bad decision" });

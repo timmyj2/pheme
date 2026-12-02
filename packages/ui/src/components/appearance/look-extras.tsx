@@ -90,6 +90,12 @@ export function LookExtras() {
           <p className="small" style={{ fontFamily: "var(--code-font)" }}>code sample: const answer = 42;</p>
         </div>
       } />
+      <SettingRow id="transcript" title="Transcript" description="Log is one row per tool call. Cards keep the diff and the shell result." control={
+        <select id="transcript" aria-label="Transcript style" value={look.transcript} onChange={(e) => change({ transcript: e.target.value as Look["transcript"] })}>
+          <option value="cards">Cards</option>
+          <option value="log">Compact log</option>
+        </select>
+      } />
       <SettingRow id="syntax" title="Code colours" description="A small set of token colours. The theme's own colours stay available." control={
         <select id="syntax" aria-label="Code colours" value={look.codeTheme} onChange={(e) => change({ codeTheme: e.target.value as Look["codeTheme"] })}>
           {SYNTAX_CHOICES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}

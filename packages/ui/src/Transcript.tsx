@@ -195,7 +195,7 @@ export function Transcript(props: Props) {
           {empty && (
             <div className="empty">
               <Logo size={72} stack />
-              <div className="empty-title">What can I help with?</div>
+              <div className="empty-title">Welcome</div>
               <div className="suggestions">
                 {SUGGESTIONS.map((s) => <button key={s} className="chip" onClick={() => props.onSuggest(s)}>{s}</button>)}
               </div>
