@@ -135,9 +135,10 @@ export function App() {
   useEffect(() => {
     if (!themeValueNow) return;
     applyTheme(themeValueNow);
+    applyAppearance();
     if (parseTheme(themeValueNow).mode !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const f = () => applyTheme(themeValueNow);
+    const f = () => { applyTheme(themeValueNow); applyAppearance(); };
     mq.addEventListener("change", f);
     return () => mq.removeEventListener("change", f);
   }, [themeValueNow]);

@@ -15,19 +15,20 @@ export interface Palette {
   destructiveText?: string; primaryText?: string;
 }
 
-export interface Theme { name: string; label: string; light?: Palette; dark?: Palette }
+export interface Theme { name: string; label: string; blurb?: string; light?: Palette; dark?: Palette }
 
 // Font stacks live in tokens.css (--dt-font-sans / --dt-font-mono); these copies are for code that needs the strings.
 const SYSTEM_SANS = '"Segoe WPC", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"';
 const SYSTEM_MONO = '"JetBrains Mono", "Cascadia Code", "Cascadia Mono", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace';
 export const FONTS = { sans: SYSTEM_SANS, mono: SYSTEM_MONO };
 
+import { EXTRA_THEMES } from "./extra.ts";
 import { GENERATED_THEMES } from "./generated.ts";
 import { adjustPalette } from "./contrast.ts";
 import { chromeBackground, mixesFor, primarySolid, readableInk } from "./color.ts";
 
 /** Every theme has a light palette, a dark palette, or both (dark-only themes such as Midnight have just one). */
-export const THEMES: Theme[] = GENERATED_THEMES;
+export const THEMES: Theme[] = [...GENERATED_THEMES, ...EXTRA_THEMES];
 
 /** The default theme: gold on navy. Bare modes ("dark", "light", "system") and unknown names resolve to it. */
 export const DEFAULT_THEME = THEMES.find((t) => t.name === "pheme-gold") ?? THEMES[0];

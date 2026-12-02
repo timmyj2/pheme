@@ -1,3 +1,7 @@
+# After v0.8.0
+
+Appearance gallery, extra themes and local looks shipped. Still open from the v0.8 brief: a full Theme Studio with a contrast slider, image backgrounds in IndexedDB, code-theme syntax colours, the agent activity/plan/approval/context-meter pass, and the inbox, layout templates and compact log.
+
 # Current queue: Hermes UI match (owner decision 2026-11-28)
 
 Goal: an exact match of the Hermes webapp. Reference shots: `docs/visual/hermes-reference/`. Code may be ported under MIT (upstream `5688461d`), identity, fonts and artwork never. Detail for each item (scope, files, ported vs rewritten, done-when) is in `reports/Pheme Hermes UI revamp.md`, "Build plan". Item 4 (real-Copilot event probe) is skipped by the owner. Rules as below, plus: log `dist/pheme.mjs` size after each item.

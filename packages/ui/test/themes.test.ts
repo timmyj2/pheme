@@ -4,7 +4,10 @@ import { BOOT_KEY, DEFAULT_THEME, applyTheme, THEMES, parseTheme, pickPalette, t
 
 describe("themes", () => {
   it("ships the full Hermes set under Pheme names", () => {
-    expect(THEMES.map((t) => t.name).sort()).toEqual(["catppuccin", "cyberpunk", "ember", "everforest", "github", "midnight", "mono", "pheme", "pheme-alt", "pheme-gold", "slate", "solarized"]);
+    const names = THEMES.map((t) => t.name);
+    for (const n of ["catppuccin", "cyberpunk", "ember", "everforest", "github", "midnight", "mono", "pheme", "pheme-alt", "pheme-gold", "slate", "solarized", "paper", "contrast-light", "contrast-dark"]) {
+      expect(names).toContain(n);
+    }
     expect(THEMES[0].name).toBe("pheme-gold");
     expect(DEFAULT_THEME.name).toBe("pheme-gold");
   });

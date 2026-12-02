@@ -52,6 +52,9 @@ export const TID = {
   effortPill: "effort-pill", // the reasoning-effort pill (only for models that report levels)
   effortOption: "effort-option", // prefix; each menu item is effort-option-<level>
   settingsPanel: "settings-panel",
+  themeGallery: "theme-gallery",
+  planCard: "plan-card",
+  autoBanner: "auto-banner",
   dialogOverlay: "dialog-overlay",
   rightPanelToggle: "right-panel-toggle", // the project bar button that shows or hides the docked right panel
   rightPanel: "right-panel",

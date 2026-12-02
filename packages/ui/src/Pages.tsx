@@ -10,10 +10,11 @@ import { KeybindingSettings } from "./KeybindingSettings.tsx";
 import { NotificationSetting } from "./NotificationSetting.tsx";
 import { useUnsaved } from "./unsaved.ts";
 import { ConfirmDialog } from "./Dialog.tsx";
-import { THEMES, parseTheme, themeValue, type Mode } from "./themes/presets.ts";
+import { parseTheme, themeValue, type Mode } from "./themes/presets.ts";
 import { api, type BootstrapState, type CuratorState, type MemoryState, type ModelOption, type Settings, type SkillSummary } from "./api.ts";
 import { useToast } from "./toast.tsx";
-import { ACCENTS, readAccent, readDensity, saveAccent, saveDensity, type AccentId } from "./appearance.ts";
+import { ACCENTS, exportLook, importLook, patchLook, readAccent, readDensity, readLook, saveAccent, saveDensity, type AccentId, type BackgroundId, type BubbleStyle, type Look, type MotionChoice, type ReadingWidth } from "./appearance.ts";
+import { ThemeGallery } from "./components/appearance/gallery.tsx";
 import { readShell, saveShell } from "./shell-mode.ts";
 import { TID } from "./testids.ts";
 import { CapabilitiesTabs } from "./components/page/capabilities-tabs.tsx";
@@ -461,11 +462,10 @@ export function SettingsPage({ state, onChange, onClose }: { state: BootstrapSta
             <SettingsPanel page="appearance">
               <SettingsHeading>Appearance</SettingsHeading>
               <SettingRow
-                control={<SettingSelect id="theme" label="Theme" onChange={(v) => void set({ theme: themeValue(v, cur.mode) })} value={theme.name}>
-                  {THEMES.map((t) => <option key={t.name} value={t.name}>{t.label}</option>)}
-                </SettingSelect>}
                 id="theme"
                 title="Theme"
+                description="Each card is drawn in that theme's own colours. Solarized is one of them."
+                below={<ThemeGallery mode={cur.mode} value={theme.name} onPick={(v) => void set({ theme: v })} />}
               />
               <SettingRow
                 control={<SettingSelect id="mode" label="Mode" onChange={(v) => void set({ theme: themeValue(theme.name, v as Mode) })} value={modes.includes(cur.mode) ? cur.mode : "system"}>
@@ -478,6 +478,7 @@ export function SettingsPage({ state, onChange, onClose }: { state: BootstrapSta
               <AccentRow />
               <DensityRow />
               <LayoutRow onWhatMoved={() => window.dispatchEvent(new Event("pheme-what-moved"))} />
+              <LookExtras />
             </SettingsPanel>
             <SettingsPanel page="notifications">
               <NotificationSetting />
@@ -525,17 +526,19 @@ export function SettingsPage({ state, onChange, onClose }: { state: BootstrapSta
 
 function AccentRow() {
   const [id, setId] = useState(readAccent);
+  const [hex, setHex] = useState(readLook().customAccent);
   return (
     <SettingRow
       id="accent"
       title="Accent"
-      description="Eight colours. Theme's own leaves the palette you picked above."
-      control={
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Accent color">
+      description="Eight colours, or your own #rrggbb. Theme's own leaves the palette you picked above."
+      below={
+        <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Accent color">
           <button type="button" role="radio" aria-checked={id === ""} className={`h-7 rounded border px-2 text-[12px] ${id === "" ? "border-primary" : "border-border"}`} onClick={() => { saveAccent(""); setId(""); }}>Theme</button>
           {ACCENTS.map((a) => (
             <button key={a.id} type="button" role="radio" aria-checked={id === a.id} aria-label={a.label} title={a.label} className="size-7 rounded-full border-2" style={{ background: a.color, borderColor: id === a.id ? "var(--dt-foreground)" : "transparent" }} onClick={() => { saveAccent(a.id as AccentId); setId(a.id); }} />
           ))}
+          <input aria-label="Custom accent colour" className="h-7 w-24 rounded border px-2 text-[12px]" value={hex} onChange={(e) => setHex(e.target.value)} onBlur={() => { if (/^#[0-9a-fA-F]{6}$/.test(hex)) { patchLook({ accent: "custom", customAccent: hex }); setId(""); } }} />
         </div>
       }
     />
@@ -557,6 +560,70 @@ function DensityRow() {
         </div>
       }
     />
+  );
+}
+
+function LookExtras() {
+  const [look, setLook] = useState(readLook);
+  const [note, setNote] = useState("");
+  const set = (patch: Parameters<typeof patchLook>[0]) => setLook(patchLook(patch));
+  const file = (text: string) => {
+    const r = importLook(text);
+    setNote(r.ok ? "Imported." : r.error);
+    if (r.ok) setLook(readLook());
+  };
+  return (
+    <>
+      <SettingRow id="radius" title="Corners" description="Sharp, soft or round." control={
+        <input id="radius" aria-label="Corner radius" type="range" min={0} max={20} value={look.radius} onChange={(e) => set({ radius: Number(e.target.value) })} />
+      } />
+      <SettingRow id="width" title="Reading width" control={
+        <select id="width" aria-label="Reading width" value={look.width} onChange={(e) => set({ width: e.target.value as ReadingWidth })}>
+          <option value="narrow">Narrow</option><option value="comfortable">Comfortable</option><option value="wide">Wide</option><option value="full">Full</option>
+        </select>
+      } />
+      <SettingRow id="bubbles" title="Message style" control={
+        <select id="bubbles" aria-label="Message style" value={look.bubbles} onChange={(e) => set({ bubbles: e.target.value as BubbleStyle })}>
+          <option value="solid">Solid</option><option value="soft">Soft</option><option value="outline">Outline</option><option value="flat">Flat</option>
+        </select>
+      } />
+      <SettingRow id="motion" title="Motion" description="Reduced keeps colour changes and drops travel." control={
+        <select id="motion" aria-label="Motion" value={look.motion} onChange={(e) => set({ motion: e.target.value as MotionChoice })}>
+          <option value="auto">Match system</option><option value="reduced">Reduced</option><option value="full">Full</option>
+        </select>
+      } />
+      <SettingRow id="background" title="Background" description="Original patterns. Nothing is uploaded." control={
+        <select id="background" aria-label="Background" value={look.background} onChange={(e) => set({ background: e.target.value as BackgroundId })}>
+          <option value="none">None</option><option value="gradient">Gradient</option><option value="aurora">Aurora</option><option value="lattice">Lattice</option><option value="spotlight">Spotlight</option><option value="paper">Paper grain</option>
+        </select>
+      } />
+      <SettingRow id="font" title="Interface font" control={
+        <select id="font" aria-label="Interface font" value={look.uiFont} onChange={(e) => set({ uiFont: e.target.value as Look["uiFont"] })}>
+          <option value="system">System</option><option value="readable">Readable</option><option value="serif">Serif</option>
+        </select>
+      } />
+      <SettingRow id="transparency" title="Transparency" control={
+        <button type="button" className="btn" aria-pressed={look.reduceTransparency} onClick={() => set({ reduceTransparency: !look.reduceTransparency })}>{look.reduceTransparency ? "Reduced" : "Normal"}</button>
+      } />
+      <SettingRow id="looks" title="Looks" description="One click sets several choices. Undo by picking Theme's own accent and None for the background." below={
+        <div className="flex flex-wrap gap-1">
+          <button type="button" className="btn" onClick={() => set({ accent: "", density: "comfortable", bubbles: "solid", background: "none", radius: 8, width: "comfortable" })}>Pheme classic</button>
+          <button type="button" className="btn" onClick={() => set({ bubbles: "flat", width: "narrow", background: "none", density: "compact" })}>Focus</button>
+          <button type="button" className="btn" onClick={() => set({ uiFont: "serif", width: "comfortable", background: "paper", density: "spacious" })}>Paper</button>
+          <button type="button" className="btn" onClick={() => set({ bubbles: "flat", uiFont: "system", radius: 2, density: "compact", background: "none" })}>Terminal</button>
+        </div>
+      } />
+      <SettingRow id="theme-file" title="Theme file" description="Import a small JSON file with light or dark #rrggbb colours. Nothing is sent anywhere." below={
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-1">
+            <button type="button" className="btn" onClick={() => void navigator.clipboard?.writeText(exportLook())}>Copy appearance</button>
+            <button type="button" className="btn" onClick={() => file(JSON.stringify({ "pheme-theme": 1, name: "Sample", dark: { background: "#111111", foreground: "#f5f5f5", accent: "#119a63" } }))}>Try a sample</button>
+          </div>
+          <textarea aria-label="Paste a theme file" rows={3} placeholder='{"pheme-theme":1,"name":"Mine","dark":{"background":"#111111","foreground":"#ffffff","accent":"#119a63"}}' onBlur={(e) => { if (e.target.value.trim()) file(e.target.value); }} />
+          {note && <p className="small" role="status">{note}</p>}
+        </div>
+      } />
+    </>
   );
 }
 
