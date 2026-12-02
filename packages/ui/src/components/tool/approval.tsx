@@ -110,6 +110,13 @@ function ApprovalCard({ b, total, onAnswer }: { b: ApprovalBlock; total: number;
         {total > 1 && <span className="approval-count" data-testid={TID.approvalCounter}>1 / {total}</span>}
       </div>
       <pre className="approval-command">{b.detail}</pre>
+      <details className="approval-details">
+        <summary>View details</summary>
+        <dl>
+          <div><dt>Kind</dt><dd>{b.approvalKind}</dd></div>
+          <div><dt>Detail</dt><dd><code>{b.detail}</code></dd></div>
+        </dl>
+      </details>
       <div className="approval-actions">
         <button type="button" className="btn ghost" data-testid={TID.approvalDeny} data-approval-deny onClick={() => onAnswer(b.id, "deny")}>Reject</button>
         <button type="button" className="btn" data-testid={TID.approvalAllowChat} onClick={() => onAnswer(b.id, "chat")}>Allow this session</button>

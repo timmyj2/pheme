@@ -19,9 +19,9 @@ chat with a session list, skills and memory that improve themselves, sub-agents,
    npm i -g @github/copilot@1.0.112
    ```
 3. **Sign in to Copilot.** Type `copilot` and press Enter. When it starts, type `/login` and follow the steps in your browser. Then close it (press Ctrl+C twice).
-4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.8.0.zip`.
+4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.9.0.zip`.
 5. **Unzip it.** Right-click the zip, choose **Extract All**, and pick a folder you'll remember, for example `C:\Users\<you>\pheme`. If Windows blocks the files, right-click the zip first, choose **Properties**, tick **Unblock**, click OK, then extract.
-6. **Check everything works.** Open the unzipped `pheme-v0.8.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
+6. **Check everything works.** Open the unzipped `pheme-v0.9.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
 
 **Every day**
 
@@ -66,7 +66,7 @@ Demo data in fake mode, not real chats.
 - **Pull request status:** once a pull request is open, the panel shows each check (failing ones first), the review state and whether it can merge. It refreshes while checks are running.
 - **Attachments:** attach images (PNG, JPG, GIF, WebP, up to 5 MB) and plain-text or code files (up to 512 KB), by the **+** button in the composer, drag and drop, or pasting a screenshot. Up to 5 per message; text files go into the message itself, so they count toward the model's context (512 KB together at most). Files that look like secrets (`.env`, keys, credentials) are refused. Attachments are sent once any reply in progress has finished.
 - **Prompt library:** save messages you reuse (Prompts page, or "Save this message as a prompt" in the composer's saved-prompts list). Insert one from the **+** button (Saved prompts) or by typing `/`. Write `{{like this}}` for a blank; the first one is selected for you to type over. A prompt can be limited to one project folder.
-- **Context meter:** shows how full the model's memory is for this chat (for example "105k / 128k"), and warns in words as it fills.
+- **Context meter:** a pill that shows how full the model's memory is (for example "105k / 128k"). Open it for the warning and a note that Pheme only knows the total. A running turn can also show a **Plan** card from the model's todo list. Approval cards include **View details**.
 - **Install as an app:** in Chrome or Edge, use the install icon in the address bar (or the menu, "Install Pheme"). The installed window remembers the last access key, so after starting Pheme once with the launcher you can open the app directly. If the key is out of date it tells you to start Pheme again. Pheme has no service worker, so nothing is cached.
 - **Per-chat model**, **export a chat to Markdown**, and **search inside message text**.
 - **Desktop notifications** (reply ready, approval needed), **backup and restore** of all your data, and **settings search**, all in Settings.

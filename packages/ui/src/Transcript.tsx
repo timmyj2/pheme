@@ -17,6 +17,8 @@ import { Thinking } from "./components/thread/Thinking.tsx";
 import { WorkingRow } from "./components/thread/WorkingRow.tsx";
 import { formatDuration, groupTurns, turnMs, type Turn } from "./components/thread/turns.ts";
 import { Logo } from "./logo.tsx";
+import { PlanCard } from "./components/thread/plan-card.tsx";
+import { latestTodos } from "./blocks.ts";
 import "./components/thread/thread.css";
 
 /** Long chats render only the most recent events; older ones load on request. */
@@ -188,6 +190,7 @@ export function Transcript(props: Props) {
       <div className="transcript" data-testid={TID.transcript} ref={scroller} onScroll={onScroll} role="log" aria-label="Conversation" aria-live="off" tabIndex={-1}>
         <div className="transcript-inner" ref={inner}>
           {!loaded && <div className="skeleton" aria-label="Loading chat"><i /><i /><i /></div>}
+          {latestTodos(props.events) && <PlanCard items={latestTodos(props.events)!} />}
           {empty && (
             <div className="empty">
               <Logo size={72} stack />

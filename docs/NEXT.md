@@ -1,6 +1,6 @@
 # After v0.8.0
 
-Appearance gallery, extra themes and local looks shipped. Still open from the v0.8 brief: a full Theme Studio with a contrast slider, image backgrounds in IndexedDB, code-theme syntax colours, the agent activity/plan/approval/context-meter pass, and the inbox, layout templates and compact log.
+Appearance gallery shipped in v0.8.0. Plan card, approval details and the context pill shipped in v0.9.0. Still open: a full Theme Studio contrast slider, image backgrounds, syntax colours, a unified activity stream, inbox, layout templates and the compact log.
 
 # Current queue: Hermes UI match (owner decision 2026-11-28)
 

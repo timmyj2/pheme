@@ -60,6 +60,12 @@
 .scroll-bottom[data-unseen] { border-color: var(--dt-primary); }
 
 /* Empty chat intro. */
+.plan-card { margin: 8px auto; max-width: var(--chat-max-width, 860px); border: 1px solid var(--dt-border); border-radius: 12px; padding: 10px 12px; }
+.plan-card ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.plan-card li { display: flex; gap: 8px; align-items: center; }
+.plan-mark { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--dt-muted-foreground); }
+.plan-mark.is-run { border-color: var(--dt-primary); background: color-mix(in srgb, var(--dt-primary) 40%, transparent); }
+.plan-mark.is-done { background: var(--dt-primary); border-color: var(--dt-primary); }
 .empty { margin: auto; padding: 8vh 0; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; }
 .empty-title { font-size: 22px; color: var(--dt-muted-foreground); }
 
