@@ -190,7 +190,7 @@ export function Transcript(props: Props) {
           {!loaded && <div className="skeleton" aria-label="Loading chat"><i /><i /><i /></div>}
           {empty && (
             <div className="empty">
-              <Logo size={36} />
+              <Logo size={72} stack />
               <div className="empty-title">What can I help with?</div>
               <div className="suggestions">
                 {SUGGESTIONS.map((s) => <button key={s} className="chip" onClick={() => props.onSuggest(s)}>{s}</button>)}

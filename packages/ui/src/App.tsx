@@ -314,7 +314,7 @@ export function App() {
   if (conn.status === "unauthorized" || (!state && conn.error)) {
     return (
       <div className="fatal">
-        <h1><Logo size={28} /></h1>
+        <h1><Logo size={56} stack /></h1>
         <p>{conn.status === "unauthorized" ? (isInstalledApp() ? "This app window's access key is out of date." : "This tab's access key is no longer valid.") : conn.error}</p>
         <p className="muted">{isInstalledApp()
           ? "Pheme makes a new key each time it starts. Start Pheme again (start-pheme, or the terminal command you used). It opens a browser tab that refreshes the key, then press Try again here."
@@ -323,7 +323,7 @@ export function App() {
       </div>
     );
   }
-  if (!state) return <div className="fatal" role="status"><Logo size={28} /><p className="muted">Loading…</p></div>;
+  if (!state) return <div className="fatal" role="status"><Logo size={56} stack /><p className="muted">Loading…</p></div>;
 
   const view: View = route.view;
   const offline = conn.status === "offline";

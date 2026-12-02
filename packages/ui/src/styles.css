@@ -6,8 +6,11 @@ html, body, #root { height: 100%; margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .muted { color: var(--dt-muted-foreground); }
 .pheme-logo { display: inline-flex; align-items: center; color: var(--dt-foreground); line-height: 1; }
-.pheme-logo .pheme-mark { color: var(--dt-primary); display: block; flex: none; }
-.pheme-word { font-weight: 600; letter-spacing: -0.03em; }
+.pheme-logo.is-stack { flex-direction: column; }
+/* The mark stays in the green palette on every theme. Mint is the dark default; emerald is the light one. */
+.pheme-logo .pheme-mark { color: #3ee0a0; display: block; flex: none; }
+html:not(.dark) .pheme-logo .pheme-mark { color: #119a63; }
+.pheme-word { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 400; letter-spacing: -0.04em; color: var(--dt-foreground); }
 .fatal h1 { margin: 0; font: inherit; }
 .small { font-size: 12px; }
 .over { color: var(--dt-destructive-text); }
