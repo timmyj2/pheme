@@ -75,6 +75,7 @@ html.dark {
 
 /* Code card: no header, no label, 10px radius, editor background. */
 .md .code-card { position: relative; min-width: 0; max-width: 100%; margin: 8px 0; border-radius: 0.625rem; background: var(--md-code-bg); color: var(--md-code-fg); overflow: hidden; }
+.md .code-writing { position: absolute; top: 8px; left: 8px; z-index: 1; font-size: 11px; letter-spacing: 0.04em; color: var(--dt-primary); }
 .md .code-card pre { margin: 0; padding: 8px 12px; background: none; max-width: none; overflow-wrap: normal; }
 .md .code-card pre code { display: block; background: none; padding: 0; font-family: var(--dt-font-mono); font-size: 12px; line-height: 1.6; white-space: pre; overflow-wrap: normal; word-break: normal; color: inherit; }
 .md pre.md-fallback { white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--radius); }

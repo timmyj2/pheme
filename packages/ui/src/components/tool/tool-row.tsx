@@ -42,7 +42,7 @@ export const ToolRow = memo(function ToolRow({ item, defaultOpen = false }: { it
   const diff = useMemo(() => (view.category === "edit" ? diffFromEdit(item.args) : undefined), [view.category, item.args]);
   const stats = diff ? diffStats(diff) : null;
   const duration = toolDuration(item);
-  const [open, setOpen] = useState(defaultOpen || !!diff);
+  const [open, setOpen] = useState(defaultOpen || !!diff || (view.category === "run" && !!item.result));
   const command = toolTarget(item.args);
   const code = view.category === "run" ? exitCode(item.result) : undefined;
 
@@ -80,7 +80,7 @@ export const ToolRow = memo(function ToolRow({ item, defaultOpen = false }: { it
   }
 
   return (
-    <div className="tool-line" data-testid={TID.toolRow} data-state={state} data-category={view.category}>
+    <div className={`tool-line${view.category === "run" ? " shell-card" : ""}${diff ? " diff-card" : ""}`} data-testid={TID.toolRow} data-card={diff ? "diff" : view.category === "run" ? "shell" : undefined} data-state={state} data-category={view.category}>
       <button type="button" className="tool-line-head" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="tool-glyph">
           {running ? <GlyphSpinner ariaLabel="Running" /> : item.ok === false ? <IconAlertTriangle size={12} aria-hidden="true" /> : null}
@@ -88,7 +88,7 @@ export const ToolRow = memo(function ToolRow({ item, defaultOpen = false }: { it
         <span className={`tool-title${running ? " tool-shimmer" : ""}`}>{view.title}</span>
         {view.target && <span className="tool-target">{view.target}</span>}
         <span className="tool-meta">
-          {stats && (stats.added || stats.removed) ? <><span className="add">+{stats.added}</span> <span className="del">−{stats.removed}</span>{duration ? " · " : ""}</> : null}
+          {stats ? <span data-testid="diff-counts" aria-label={`${stats.added} added, ${stats.removed} removed`}><span className="add">+{stats.added}</span> <span className="del">−{stats.removed}</span>{duration ? " · " : ""}</span> : null}
           {duration}
         </span>
         <DisclosureCaret open={open} className="tool-caret" size="0.7rem" />

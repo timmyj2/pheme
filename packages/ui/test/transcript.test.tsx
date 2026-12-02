@@ -119,6 +119,7 @@ describe("Transcript", () => {
     const user = userEvent.setup();
     const events = [ev({ type: "tool_start", id: "x", name: "mystery_tool", args: { foo: 1 } }), ev({ type: "tool_end", id: "x", name: "mystery_tool", ok: true, result: "fine" })];
     render(<Transcript {...props({ events })} />);
+    await user.click(screen.getByTestId("activity-block").querySelector("button")!);
     expect(screen.getByText("Used tool")).toBeInTheDocument();
     await user.click(screen.getByText("Used tool"));
     expect(screen.getByText("fine")).toBeInTheDocument();
@@ -132,6 +133,7 @@ describe("Transcript", () => {
       ev({ type: "tool_end", id: "e", name: "edit", ok: true, result: "" }),
     ];
     render(<Transcript {...props({ events })} />);
+    await user.click(screen.getByTestId("activity-block").querySelector("button")!);
     expect(screen.getByText("Edited file")).toBeInTheDocument();
     const kinds = screen.getAllByTestId(TID.diffLine).map((el) => el.getAttribute("data-kind"));
     expect(kinds).toContain("del");
@@ -145,7 +147,7 @@ describe("Transcript", () => {
     const user = userEvent.setup();
     const events = [ev({ type: "tool_start", id: "b", name: "bash", args: { command: "npm test" } }), ev({ type: "tool_end", id: "b", name: "bash", ok: true, result: "all good\n<exited with exit code 0>" })];
     render(<Transcript {...props({ events })} />);
-    await user.click(screen.getByText("Ran command"));
+    await user.click(screen.getByTestId("activity-block").querySelector("button")!);
     expect(screen.getByText("exit 0")).toBeInTheDocument();
   });
 
@@ -206,7 +208,7 @@ describe("Transcript", () => {
     // the reader scrolls up
     m.scrollTop = 300;
     fireEvent.scroll(scroller);
-    expect(screen.getByTestId(TID.scrollToBottom)).toHaveTextContent("Scroll to bottom");
+    expect(screen.getByTestId(TID.scrollToBottom)).toHaveTextContent("Jump to latest");
     m.scrollHeight = 2800;
     rerender(<Transcript {...props({ events: [ev({ type: "message", text: "one" }), ev({ type: "message", text: "two" }), ev({ type: "message", text: "three" })] })} />);
     expect(m.scrollTop).toBe(300); // not yanked

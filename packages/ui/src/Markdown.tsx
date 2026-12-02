@@ -22,7 +22,7 @@ import sql from "highlight.js/lib/languages/sql";
 import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
-import { CodeCard } from "./components/chat/code-card.tsx";
+import { CodeCard, fenceStillOpen } from "./components/chat/code-card.tsx";
 import "./markdown.css";
 
 const languages = { javascript, typescript, json, bash, shell, python, xml, css, yaml, markdown, diff, sql, powershell, csharp, java, go, rust, c, cpp, plaintext };
@@ -67,11 +67,15 @@ function textOf(node: ReactNode): string {
   return "";
 }
 
+function codeBlock(children: ReactNode, writing: boolean) {
+  const el = Array.isArray(children) ? children[0] : children;
+  const props = (el && typeof el === "object" && "props" in el ? el.props : {}) as { children?: ReactNode };
+  return <CodeCard writing={writing} code={textOf(props.children).replace(/\n$/, "")}>{el}</CodeCard>;
+}
+
 const components: Components = {
   pre({ children }) {
-    const el = Array.isArray(children) ? children[0] : children;
-    const props = (el && typeof el === "object" && "props" in el ? el.props : {}) as { children?: ReactNode };
-    return <CodeCard code={textOf(props.children).replace(/\n$/, "")}>{el}</CodeCard>;
+    return codeBlock(children, false);
   },
   a({ href, children }: ComponentPropsWithoutRef<"a"> & ExtraProps) {
     const url = safeUrl(href);
@@ -120,11 +124,18 @@ export class MarkdownBoundary extends Component<{ text: string; children: ReactN
 const remarkPlugins = [remarkGfm, remarkSoftBreaks];
 const rehypePlugins = [[rehypeHighlight, { languages, detect: false, ignoreMissing: true }]] as never;
 
-export const Markdown = memo(function Markdown({ text }: { text: string }) {
+export const Markdown = memo(function Markdown({ text, writing = false }: { text: string; writing?: boolean }) {
+  const open = writing && fenceStillOpen(text);
+  const fences = (text.match(/```/g) ?? []).length;
+  const blocks = Math.ceil(fences / 2);
+  let seen = 0;
+  const live: Components = open
+    ? { ...components, pre({ children }) { seen += 1; return codeBlock(children, seen === blocks); } }
+    : components;
   return (
     <div className="md">
       <MarkdownBoundary text={text}>
-        <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components} urlTransform={safeUrl}>
+        <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={live} urlTransform={safeUrl}>
           {text}
         </ReactMarkdown>
       </MarkdownBoundary>

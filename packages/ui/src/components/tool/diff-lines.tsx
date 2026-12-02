@@ -12,18 +12,28 @@ export function diffKind(line: string): DiffKind {
   return "ctx";
 }
 
-/** One line per row, each with a left rule and tint for additions and removals. The panel scrolls inside its 12rem cap. */
+/** One line per row, with old and new line numbers, a left rule and a tint for additions and removals. */
 export function DiffLines({ diff }: { diff: string }) {
+  let oldN = 0;
+  let newN = 0;
+  const rows = diff.split("\n").map((line) => {
+    const kind = diffKind(line);
+    if (line.startsWith("---") || line.startsWith("+++") || kind === "hunk") return { line, kind, oldNo: "", newNo: "" };
+    if (kind === "add") { newN += 1; return { line, kind, oldNo: "", newNo: String(newN) }; }
+    if (kind === "del") { oldN += 1; return { line, kind, oldNo: String(oldN), newNo: "" }; }
+    oldN += 1;
+    newN += 1;
+    return { line, kind, oldNo: String(oldN), newNo: String(newN) };
+  });
   return (
     <div className="tool-diff" data-testid={TID.diff} aria-label="Diff">
-      {diff.split("\n").map((line, i) => {
-        const kind = diffKind(line);
-        return (
-          <span key={i} className={`tool-diff-line ${kind}`} data-testid={TID.diffLine} data-kind={kind}>
-            {line || " "}
-          </span>
-        );
-      })}
+      {rows.map((row, i) => (
+        <span key={i} className={`tool-diff-line ${row.kind}`} data-testid={TID.diffLine} data-kind={row.kind}>
+          <span className="tool-diff-num" aria-hidden="true">{row.oldNo}</span>
+          <span className="tool-diff-num" aria-hidden="true">{row.newNo}</span>
+          <span className="tool-diff-text">{row.line || " "}</span>
+        </span>
+      ))}
     </div>
   );
 }

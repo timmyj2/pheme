@@ -15,7 +15,8 @@ import { ReplyActions } from "./components/thread/ReplyActions.tsx";
 import { ScrollToBottom } from "./components/thread/ScrollToBottom.tsx";
 import { Thinking } from "./components/thread/Thinking.tsx";
 import { WorkingRow } from "./components/thread/WorkingRow.tsx";
-import { formatDuration, groupTurns, turnMs, type Turn } from "./components/thread/turns.ts";
+import { ActivityBlock } from "./components/thread/activity-block.tsx";
+import { activitySummary, formatDuration, groupTurns, turnMs, type Turn } from "./components/thread/turns.ts";
 import { Logo } from "./logo.tsx";
 import { PlanCard } from "./components/thread/plan-card.tsx";
 import { latestTodos } from "./blocks.ts";
@@ -204,6 +205,11 @@ export function Transcript(props: Props) {
           {turns.map((turn, ti) => {
             let lastInTurn = -1;
             turn.body.forEach((b, i) => { if (b.kind === "assistant") lastInTurn = i; });
+            const live = busy && ti === lastTurn && pending.length === 0;
+            const activity = turn.body.filter((b) => b.kind === "thinking" || b.kind === "tools" || b.kind === "agent");
+            const rest = turn.body.filter((b) => b.kind !== "thinking" && b.kind !== "tools" && b.kind !== "agent");
+            const summary = activitySummary(turn);
+            const showActivity = activity.length > 0 || (live && (!!thinking || busy));
             return (
               <div key={turn.key} className="turn" data-testid={TID.turn}>
                 {turn.user && (
@@ -212,7 +218,18 @@ export function Transcript(props: Props) {
                     {turn.user.text}
                   </PromptBlock>
                 )}
-                {turn.body.map((b, i) => renderBlock(b, i, turn, ti, lastInTurn))}
+                {showActivity && (
+                  <ActivityBlock live={live} status={approvalOpen ? "Waiting for your approval" : intent ?? (runningTool ? `Running ${runningTool}` : thinking ? "Thinking" : "Working")} summary={summary ?? "Working"}>
+                    {activity.map((b) => b.kind === "thinking"
+                      ? <div key={b.key} className="scaffold"><Thinking text={b.text} ms={b.ms} collapseThinking={collapseThinking} keepOpen /></div>
+                      : renderBlock(b, turn.body.indexOf(b), turn, ti, lastInTurn))}
+                    {live && thinking && <div className="scaffold"><Thinking text={thinking.text} live since={thinking.since} collapseThinking={collapseThinking} /></div>}
+                  </ActivityBlock>
+                )}
+                {rest.map((b) => renderBlock(b, turn.body.indexOf(b), turn, ti, lastInTurn))}
+                {live && streaming && (
+                  <div className="reply streaming" data-testid={TID.assistantBlock} aria-busy="true"><Markdown text={streaming} writing /></div>
+                )}
               </div>
             );
           })}
@@ -235,19 +252,26 @@ export function Transcript(props: Props) {
               </PromptBlock>
             </div>
           ))}
-          {thinking && (
+          {thinking && !(busy && pending.length === 0 && turns.length > 0) && (
             <div className="turn">
               <div className="scaffold"><Thinking text={thinking.text} live since={thinking.since} collapseThinking={collapseThinking} /></div>
             </div>
           )}
-          {streaming && (
+          {streaming && !(busy && pending.length === 0 && turns.length > 0) && (
             <div className="turn">
-              <div className="reply streaming" data-testid={TID.assistantBlock} aria-busy="true"><Markdown text={streaming} /></div>
+              <div className="reply streaming" data-testid={TID.assistantBlock} aria-busy="true"><Markdown text={streaming} writing /></div>
             </div>
           )}
-          {busy && <WorkingRow hint={approvalOpen ? "Waiting for your approval" : intent ?? (runningTool ? `Running ${runningTool}` : "Working")} />}
+          {busy && !(pending.length === 0 && turns.length > 0) && <WorkingRow hint={approvalOpen ? "Waiting for your approval" : intent ?? (runningTool ? `Running ${runningTool}` : "Working")} />}
         </div>
       </div>
+      {turns.filter((t) => t.user).length > 1 && (
+        <nav className="msg-nav" aria-label="Messages" data-testid="message-nav">
+          {turns.filter((t) => t.user).map((t, i) => (
+            <button key={t.key} type="button" aria-label={`Message ${i + 1}`} title={t.user!.text.slice(0, 80)} onClick={() => document.getElementById(t.user!.key)?.scrollIntoView({ block: "start" })} />
+          ))}
+        </nav>
+      )}
       <div className="approval-dock"><ApprovalStack items={pendingApprovals} onAnswer={props.onAnswer} /></div>
       {!atBottom && <ScrollToBottom unseen={missed} onClick={() => toBottom(true)} />}
     </div>

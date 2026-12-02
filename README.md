@@ -19,9 +19,9 @@ chat with a session list, skills and memory that improve themselves, sub-agents,
    npm i -g @github/copilot@1.0.112
    ```
 3. **Sign in to Copilot.** Type `copilot` and press Enter. When it starts, type `/login` and follow the steps in your browser. Then close it (press Ctrl+C twice).
-4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.11.0.zip`.
+4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.12.0.zip`.
 5. **Unzip it.** Right-click the zip, choose **Extract All**, and pick a folder you'll remember, for example `C:\Users\<you>\pheme`. If Windows blocks the files, right-click the zip first, choose **Properties**, tick **Unblock**, click OK, then extract.
-6. **Check everything works.** Open the unzipped `pheme-v0.11.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
+6. **Check everything works.** Open the unzipped `pheme-v0.12.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
 
 **Every day**
 
@@ -49,12 +49,12 @@ Demo data in fake mode, not real chats.
 | | |
 |---|---|
 | ![Changes panel: branch, changed files and the commit box](docs/screenshots/changes.png) **Changes:** pick files, commit, push, open a pull request. | ![Approval card with Reject, Allow this session and Run](docs/screenshots/approval.png) **Approvals:** nothing risky runs until you say so. |
-| ![Capabilities page: skills as cards, with Memory, Prompts and Agents tabs](docs/screenshots/capabilities.png) **Capabilities:** skills, memory, prompts and agents. | ![Settings: model, chat, appearance, notifications, shortcuts, backup, safety and learning loops](docs/screenshots/settings.png) **Settings:** searchable, grouped on the left. | ![Theme studio: palette colours, a contrast check and a live preview](docs/screenshots/appearance.png) **Theme studio:** edit the palette, check contrast, and preview it. |
+| ![Capabilities page: skills as cards, with Memory, Prompts and Agents tabs](docs/screenshots/capabilities.png) **Capabilities:** skills, memory, prompts and agents. | ![Settings: model, chat, appearance, notifications, shortcuts, backup, safety and learning loops](docs/screenshots/settings.png) **Settings:** searchable, grouped on the left. | ![Theme studio: palette colours, a contrast check and a live preview](docs/screenshots/appearance.png) **Theme studio:** edit the palette, check contrast, and preview it. | ![Activity block collapsed to a thought summary, with a file diff](docs/screenshots/activity.png) **Activity:** one block per reply. Open it for the tools, the diff and the shell result. |
 
 ## What it does
 
 - **Look and layout:** a slim icon rail (Chats, Agents, Capabilities, Prompts, Routines, Settings), a chat list that can show every chat newest-first or grouped by project, a tab strip (drag to reorder), a floating composer, a docked right panel (**Files** and **Changes**) and a status bar. Settings → Appearance has eight accent colours, light/dark, comfortable/compact spacing, and **Use the previous layout** to go back. Default theme is gold on navy; every control has a visible focus ring and the app honours reduced motion.
-- **Chat:** session list with search, pin, archive and projects. The reply is markdown with tables and code cards, tool steps collapse into a short summary, and the composer shows a status line for your branch and changed files. Type while Pheme is replying to queue a follow-up. Shell commands and file edits show an approval card (Allow once / Allow for this chat / Deny). Reads run without asking. Settings has an **Auto-approve all** switch, off by default.
+- **Chat:** session list with search, pin, archive and projects. Each reply has one activity block: a shimmering status while it works, then a line such as "Thought for 12s, ran 3 tools". File edits open as a diff with line numbers and a live +/− count. Shell calls open as a result card. A code block that is still streaming shows **Writing**. The transcript follows new text only while you are at the latest line; otherwise **Jump to latest** appears. A message rail jumps to an earlier prompt. The composer shows a status line for your branch and changed files. Type while Pheme is replying to queue a follow-up. Shell commands and file edits show an approval card (Allow once / Allow for this chat / Deny). Reads run without asking. Settings has an **Auto-approve all** switch, off by default.
 - **Memory:** two small stores (user profile, environment) loaded into every new chat. View and edit them on the Memory page. Every 10 user messages a background review saves new facts.
 - **Skills:** reusable procedures in `~/.pheme/skills`. After a turn with 10+ tool steps, a background review saves or patches a skill.
 - **Skill curator:** every 7 days (while Pheme is open) overlapping skills are merged and long-unused ones archived. Nothing is deleted; archives live in `skills/.archive`.

@@ -4,7 +4,7 @@
  * Run:      npm run build && npm run visual        (set PW_EXECUTABLE_PATH or PW_CHANNEL like the smoke tests)
  * Output:   e2e/visual-out/<state>.png               Pheme at 1390x754, deviceScaleFactor 1.4388 (2000px wide, like the references), dark theme (THEME below)
  *           e2e/visual-out/compare-<state>.png       reference (left) beside Pheme (right), same height, labelled
- * States:   chat, capabilities, settings, appearance, right-panel, changes, approval, composer. Reference shots live in docs/visual/hermes-reference/.
+ * States:   chat, capabilities, settings, appearance, activity, right-panel, changes, approval, composer. Reference shots live in docs/visual/hermes-reference/.
  *
  * It starts Pheme in fake mode on a throwaway data folder (playwright.visual.config.ts), seeds chats, skills and a throwaway
  * git repo, and fails only when a state cannot be reached, never on a visual difference. Time is frozen (page.clock),
@@ -56,6 +56,7 @@ const MD_REPLY = [
 let dataDir = "";
 let hockeyDir = "";
 let mainChat = "";
+let activityChat = "";
 let base = 0;
 
 function git(cwd: string, ...a: string[]) {
@@ -145,6 +146,21 @@ test.beforeAll(async ({}, info) => {
       { type: "idle" },
     ],
   });
+  activityChat = seedChat({
+    title: "Save the score", ageMs: H, dir: hockeyDir,
+    events: [
+      { type: "user", text: "Update the puck speed and run the tests" },
+      { type: "reasoning", id: "r1", text: "The speed lives in game.ts.", ms: 12000 },
+      { type: "tool_start", id: "s1", name: "bash", args: { command: "npm test" } },
+      { type: "tool_end", id: "s1", name: "bash", ok: true, result: "18 passed\n<exited with exit code 0>" },
+      { type: "tool_start", id: "e1", name: "edit", args: { path: "src/game.ts", old_str: "export const puck = 1;", new_str: "export const puck = 2;" } },
+      { type: "tool_end", id: "e1", name: "edit", ok: true, result: "edited" },
+      { type: "message", text: "The puck speed is now 2, and the tests passed." },
+      { type: "user", text: "Note the sign-in work for later" },
+      { type: "message", text: "Noted. Sign-in stays on the list." },
+      { type: "idle" },
+    ],
+  });
   seedChat({ title: "Orchestrate subagents to review the build", ageMs: 7 * D, dir: hockeyDir });
   seedChat({ title: "Review Notion practice exam", ageMs: 3 * D, dir: dp });
   seedChat({ title: "Access noop data", ageMs: 2 * H });
@@ -183,6 +199,17 @@ test("settings", async ({ page }) => {
   await visit(page, "#/settings");
   await expect(tid(page, "settings-panel").filter({ visible: true }).first()).toBeVisible();
   files.settings = await shoot(page, "settings");
+});
+
+test("activity", async ({ page }) => {
+  await visit(page, `#/chat/${activityChat}`);
+  await expect(page.getByTestId("activity-block")).toContainText("Thought for 12s, ran 2 tools");
+  await page.getByTestId("activity-block").getByRole("button").click();
+  await expect(page.locator("[data-card=diff]")).toBeVisible();
+  await expect(page.locator("[data-card=shell]")).toBeVisible();
+  await expect(page.getByTestId("message-nav")).toBeVisible();
+  files.activity = await shoot(page, "activity");
+  files.diff = await shoot(page, "diff", page.locator("[data-card=diff]"));
 });
 
 test("appearance", async ({ page }) => {

@@ -49,7 +49,10 @@
 
 /* Diff: capped at 12rem and scrolls inside the frame. */
 .tool-diff { max-height: 12rem; overflow: auto; margin: 0 -6px -6px; font-family: var(--dt-font-mono); font-size: 11.5px; line-height: 1.5; }
-.tool-diff-line { display: block; white-space: pre; padding: 0 10px; border-left: 2px solid transparent; }
+.tool-diff-line { display: grid; grid-template-columns: 2rem 2rem minmax(0, 1fr); gap: 6px; white-space: pre; padding: 0 8px; border-left: 2px solid transparent; font-variant-numeric: tabular-nums; }
+.tool-diff-num { color: var(--dt-muted-foreground); text-align: right; user-select: none; }
+.tool-diff-text { min-width: 0; }
+.tool-line.diff-card, .tool-line.shell-card { border: 1px solid var(--dt-border); border-radius: 8px; padding: 4px 6px; margin: 6px 0; background: var(--dt-card, transparent); }
 .tool-diff-line.add { background: var(--ui-diff-add-background); border-left-color: var(--ui-diff-add-border); color: var(--ui-diff-add-foreground); }
 .tool-diff-line.del { background: var(--ui-diff-remove-background); border-left-color: var(--ui-diff-remove-border); color: var(--ui-diff-remove-foreground); }
 .tool-diff-line.hunk { color: var(--dt-muted-foreground); opacity: 0.7; }

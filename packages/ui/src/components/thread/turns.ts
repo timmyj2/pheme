@@ -25,6 +25,29 @@ export function groupTurns(blocks: Block[]): Turn[] {
   return turns;
 }
 
+/** "Thought for 12s, ran 3 tools" once a turn has thinking or tool calls. Null when the turn is only text. */
+export function activitySummary(turn: Turn): string | null {
+  let ms = 0;
+  let tools = 0;
+  let thinking = false;
+  for (const b of turn.body) {
+    if (b.kind === "thinking") {
+      thinking = true;
+      if (b.ms) ms += b.ms;
+    }
+    if (b.kind === "tools") tools += b.items.length;
+    if (b.kind === "agent") tools += 1;
+  }
+  if (!thinking && tools === 0) return null;
+  if (!ms) {
+    const t = turnMs(turn);
+    if (t) ms = t;
+  }
+  const thought = `Thought for ${Math.max(1, Math.round(ms / 1000))}s`;
+  if (!tools) return thought;
+  return `${thought}, ran ${tools} tool${tools === 1 ? "" : "s"}`;
+}
+
 /** Milliseconds from the prompt to the last finished reply or tool call, if the turn has ended. */
 export function turnMs(turn: Turn): number | undefined {
   if (!turn.user) return undefined;

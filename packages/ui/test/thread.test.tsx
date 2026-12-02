@@ -86,7 +86,7 @@ describe("scroll-to-bottom pill", () => {
     m.scrollTop = 300;
     fireEvent.scroll(scroller);
     const pill = screen.getByTestId(TID.scrollToBottom);
-    expect(pill).toHaveTextContent("Scroll to bottom");
+    expect(pill).toHaveTextContent("Jump to latest");
     act(() => pill.click());
     expect(m.scrollTop).toBe(2000);
     expect(screen.queryByTestId(TID.scrollToBottom)).toBeNull();
@@ -137,7 +137,7 @@ describe("working row", () => {
   it("replaces the old loaders with a quiet status line while a turn runs", () => {
     n = 0;
     render(<Transcript {...props({ events: [ev({ type: "user", text: "go" })], busy: true })} />);
-    const row = screen.getByTestId(TID.workingRow);
+    const row = screen.getByTestId("activity-block");
     expect(within(row).getByRole("status")).toHaveTextContent("Working");
     expect(row.querySelector(".working-timer")).toHaveTextContent("0:00");
   });

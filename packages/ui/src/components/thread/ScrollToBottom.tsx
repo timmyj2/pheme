@@ -12,7 +12,7 @@ export function ScrollToBottom({ unseen, onClick }: { unseen: boolean; onClick: 
       onClick={onClick}
     >
       <IconArrowDown className="size-3.5" aria-hidden="true" />
-      Scroll to bottom
+      Jump to latest
     </button>
   );
 }

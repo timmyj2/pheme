@@ -16,10 +16,10 @@ if (typeof window !== "undefined") {
 }
 
 /** Plain text while the renderer loads: the words are readable immediately, then become formatted. */
-export function LazyMarkdown({ text }: { text: string }) {
+export function LazyMarkdown({ text, writing = false }: { text: string; writing?: boolean }) {
   return (
     <Suspense fallback={<div className="md md-plain">{text}</div>}>
-      <Markdown text={text} />
+      <Markdown text={text} writing={writing} />
     </Suspense>
   );
 }
