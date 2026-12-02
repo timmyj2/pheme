@@ -155,6 +155,7 @@ function Item({ c, active, unread, tabStop, onOpen, onRename, onPin, onArchive, 
           onClick={(e: MouseEvent) => onOpen(e.shiftKey)}
           onDoubleClick={() => { setDraft(c.title); setEditing(true); }}
           aria-current={active ? "page" : undefined}
+          aria-label={c.busy ? `${c.title}, working` : c.waiting ? `${c.title}, needs approval` : undefined}
           title={`${c.title}\nShift-click to ${c.pinned ? "unpin" : "pin"}`}
           onKeyDown={(e) => {
             // The list is one Tab stop; arrows (also Home/End) move between rows, across project groups.
@@ -171,7 +172,7 @@ function Item({ c, active, unread, tabStop, onOpen, onRename, onPin, onArchive, 
         >
           {c.busy && <span aria-hidden="true" className="arc-border arc-row" />}
           <span className="flex w-3.5 shrink-0 justify-center" aria-hidden="true">
-            {c.busy ? <span className="running-dot" role="img" aria-label="working" /> : unread ? <span className="dot" role="img" aria-label="new activity" /> : <span className="size-[7px] rounded-full border border-muted-foreground/70" />}
+            {c.busy ? <span className="running-dot" role="img" aria-label="working" /> : c.waiting ? <span className="attention-dot" role="img" aria-label="needs approval" /> : unread ? <span className="dot" role="img" aria-label="new activity" /> : <span className="size-[7px] rounded-full border border-muted-foreground/70" />}
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-px leading-tight">
             <span className="truncate">{c.title}</span>
@@ -189,17 +190,20 @@ function Item({ c, active, unread, tabStop, onOpen, onRename, onPin, onArchive, 
 }
 
 /** A project folder row and its sessions: the first few, then "Show all N sessions". */
-function ProjectSection({ g, shown, expanded, onExpand, renderRow }: {
-  g: ProjectGroup; shown: ChatRow[]; expanded: boolean; onExpand: () => void;
+function ProjectSection({ g, shown, expanded, shut, onToggle, onExpand, renderRow }: {
+  g: ProjectGroup; shown: ChatRow[]; expanded: boolean; shut: boolean; onToggle: () => void; onExpand: () => void;
   renderRow: (c: ChatRow) => ReactNode;
 }) {
   const Icon = g.dir ? IconFolder : IconHome;
   return (
     <section className="mt-1" aria-label={g.label}>
       <h2 className="flex items-center gap-2 px-1 py-1 text-[12.5px] font-normal text-foreground/90">
-        <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="truncate" title={g.dir || "Home"}>{g.label}</span>
+        <button type="button" className="flex min-w-0 flex-1 items-center gap-2 border-0 bg-transparent p-0 text-left text-inherit" aria-expanded={!shut} onClick={onToggle}>
+          <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="truncate" title={g.dir || "Home"}>{g.label}</span>
+        </button>
       </h2>
+      {shut ? null : <>
       <ul className="flex flex-col gap-px pl-1">
         {shown.map((c) => renderRow(c))}
       </ul>
@@ -208,6 +212,7 @@ function ProjectSection({ g, shown, expanded, onExpand, renderRow }: {
           {expanded ? "Show fewer sessions" : `Show all ${g.chats.length} sessions`}
         </button>
       )}
+      </>}
     </section>
   );
 }
@@ -227,9 +232,23 @@ export function Sidebar(props: {
   onArchive: (c: ChatRow) => void;
   onDelete: (c: ChatRow) => void;
   onExport: (c: ChatRow) => void;
+  /** Refresh shell uses "Chats" and "New chat". Classic keeps the old words. */
+  chatWord?: string;
+  newWord?: string;
 }) {
   const keys = useBindings();
+  const chatWord = props.chatWord ?? "Sessions";
+  const newWord = props.newWord ?? "New session";
   const [q, setQ] = useState("");
+  const [groupBy, setGroupBy] = useState<"recent" | "project">(() => {
+    try {
+      const saved = localStorage.getItem("pheme-chat-group");
+      if (saved === "recent" || saved === "project") return saved;
+    } catch { /* keep the default */ }
+    return document.documentElement.dataset.shell === "refresh" ? "recent" : "project";
+  });
+  const [hidePinned, setHidePinned] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<Set<string>>(new Set());
   const [showArchived, setShowArchived] = useState(false);
   const [limit, setLimit] = useState(ROW_LIMIT);
   const [openProjects, setOpenProjects] = useState<Set<string>>(new Set());
@@ -321,7 +340,7 @@ export function Sidebar(props: {
         </button>
       </div>
       <div className="flex gap-1 border-b border-border/60" role="tablist" aria-label="Rail">
-        <button role="tab" aria-selected={rail === "sessions"} aria-pressed={rail === "sessions"} className={tabBtn(rail === "sessions")} onClick={() => setRail("sessions")}>Sessions</button>
+        <button role="tab" aria-selected={rail === "sessions"} aria-pressed={rail === "sessions"} className={tabBtn(rail === "sessions")} onClick={() => setRail("sessions")}>{chatWord}</button>
         <button role="tab" aria-selected={rail === "agents"} aria-pressed={rail === "agents"} className={tabBtn(rail === "agents")} onClick={() => setRail("agents")}>Agents</button>
       </div>
       {rail === "agents" ? (
@@ -345,8 +364,8 @@ export function Sidebar(props: {
       ) : (
       <>
       <nav className="flex flex-col gap-px" aria-label="Pages">
-        <button className={`${navItem} justify-between`} onClick={props.onNew} title={`New session (${formatCombo(keys.new)})`}>
-          <span className="flex items-center gap-2"><NavIcon name="new" />New session</span>
+        <button className={`${navItem} justify-between`} onClick={props.onNew} title={`${newWord} (${formatCombo(keys.new)})`}>
+          <span className="flex items-center gap-2"><NavIcon name="new" />{newWord}</span>
           <kbd className="font-mono text-[10px] text-muted-foreground">{formatCombo(keys.new)}</kbd>
         </button>
         {pages.map(([v, label, icon]) => (
@@ -361,34 +380,45 @@ export function Sidebar(props: {
           ref={props.searchRef}
           className="min-w-0 flex-1 bg-transparent text-[12px] text-foreground placeholder:text-muted-foreground/70 outline-none"
           type="search"
-          placeholder="Search sessions…"
+          placeholder="Search chats…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Escape") { setQ(""); (e.target as HTMLInputElement).blur(); } else if (e.key === "ArrowDown") { e.preventDefault(); (document.querySelector("[data-testid='session-button']") as HTMLElement | null)?.focus(); } }}
           aria-label="Search chats"
         />
       </label>
+      <div className="flex gap-1 px-1" role="group" aria-label="Chat list layout">
+        <button type="button" className={tabBtn(groupBy === "recent")} aria-pressed={groupBy === "recent"} onClick={() => { setGroupBy("recent"); try { localStorage.setItem("pheme-chat-group", "recent"); } catch { /* private mode */ } }}>All chats</button>
+        <button type="button" className={tabBtn(groupBy === "project")} aria-pressed={groupBy === "project"} onClick={() => { setGroupBy("project"); try { localStorage.setItem("pheme-chat-group", "project"); } catch { /* private mode */ } }}>By project</button>
+      </div>
       <nav className="chat-list min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1" aria-label="Chats">
         {(pinned.length > 0 || !showArchived) && (
           <section className="mt-1">
-            <SectionLabel>Pinned</SectionLabel>
-            {pinned.length === 0 ? (
+            <button type="button" className="flex w-full items-center border-0 bg-transparent p-0 text-left" aria-expanded={!hidePinned} onClick={() => setHidePinned((v) => !v)}>
+              <SectionLabel>Pinned</SectionLabel>
+            </button>
+            {!hidePinned && (pinned.length === 0 ? (
               <p className="flex items-center gap-2 px-2 py-1 text-[11.5px] text-muted-foreground"><IconPin className="size-3.5" aria-hidden="true" />Shift-click a chat to pin</p>
             ) : (
               <ul className="flex flex-col gap-px pl-1">{pinned.map((c) => renderRow(c))}</ul>
-            )}
+            ))}
           </section>
         )}
         <section className="mt-3">
           <div className="flex items-center justify-between pr-1">
-            <SectionLabel>{showArchived ? "Archived" : "Projects"}</SectionLabel>
+            <SectionLabel>{showArchived ? "Archived" : groupBy === "recent" ? "Recent" : "Projects"}</SectionLabel>
             <button className="rounded border-0 bg-transparent p-0.5 text-muted-foreground hover:text-foreground" aria-label={showArchived ? "Back to sessions" : "Show archived"} title={showArchived ? "Back to sessions" : "Show archived"} onClick={() => setShowArchived(!showArchived)}>
               <IconFilter className="size-3.5" aria-hidden="true" />
             </button>
           </div>
-          {projectsShown.map(({ g, open, chats }) => (
-            <ProjectSection key={g.dir || "__home"} g={g} shown={chats} expanded={open} onExpand={() => setOpenProjects((s) => { const n = new Set(s); if (n.has(g.dir)) n.delete(g.dir); else n.add(g.dir); return n; })} renderRow={renderRow} />
-          ))}
+          {groupBy === "recent" && !showArchived ? (
+            <ul className="flex flex-col gap-px pl-1">{rows.filter((c) => !c.pinned).slice(0, limit).map((c) => renderRow(c))}</ul>
+          ) : projectsShown.map(({ g, open, chats }) => {
+            const key = g.dir || "__home";
+            return (
+              <ProjectSection key={key} g={g} shown={chats} expanded={open} shut={closedGroups.has(key)} onToggle={() => setClosedGroups((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; })} onExpand={() => setOpenProjects((s) => { const n = new Set(s); if (n.has(g.dir)) n.delete(g.dir); else n.add(g.dir); return n; })} renderRow={renderRow} />
+            );
+          })}
         </section>
         {needle.length >= 2 && !showArchived && msgState === "loading" && <p className="px-2 py-1 text-[11px] text-muted-foreground" role="status">Searching messages…</p>}
         {needle.length >= 2 && !showArchived && msgState === "error" && <p className="px-2 py-1 text-[11px] text-muted-foreground">Could not search messages right now.</p>}

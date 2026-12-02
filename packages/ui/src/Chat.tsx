@@ -39,9 +39,13 @@ interface Props {
   onBusy: (busy: boolean) => void;
   /** When the sidebar is hidden, the folder control moves into the top bar so it stays reachable. */
   folderInTop?: boolean;
+  /** Refresh shell: approval mode, model and effort sit on the composer's top row. */
+  refreshChrome?: boolean;
+  autoApprove?: boolean;
+  onAutoApprove?: (on: boolean) => void;
 }
 
-export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaultModel, reasoningEffort = "", collapseThinking = false, onReasoningEffort, offline, folderInTop, composerRef, autoSend, autoFiles, onAutoSent, onCreate, onChanged, onOpenChat, onBusy }: Props) {
+export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaultModel, reasoningEffort = "", collapseThinking = false, onReasoningEffort, offline, folderInTop, refreshChrome, autoApprove = false, onAutoApprove, composerRef, autoSend, autoFiles, onAutoSent, onCreate, onChanged, onOpenChat, onBusy }: Props) {
   const toast = useToast();
   const chat = useChat(chatId, { onChange: onChanged, onError: (m) => toast.error(m), onRestore: (text, files) => { composerRef.current?.insert(text); composerRef.current?.addFiles(files); } });
   const sentAuto = useRef(false);
@@ -82,6 +86,9 @@ export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaul
   }, [chatId, autoSend, chat.loaded]);
 
   const send = (text: string, files: File[] = []) => (chatId ? chat.send(text, files) : onCreate(text, files));
+  const controls = (
+    <ModelControls model={model} defaultModel={defaultModel} reasoningEffort={reasoningEffort} disabled={chat.busy || offline || !chatId} onModelChange={chatId ? setModel : async () => {}} onEffortChange={(e) => onReasoningEffort?.(e)} />
+  );
 
   const stop = async () => {
     const held = await chat.stop();
@@ -141,7 +148,13 @@ export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaul
         onSend={send}
         onStop={() => void stop()}
         onRemoveQueued={chat.removeQueued}
-        extra={chatId ? <ModelControls model={model} defaultModel={defaultModel} reasoningEffort={reasoningEffort} disabled={chat.busy || offline} onModelChange={setModel} onEffortChange={(e) => onReasoningEffort?.(e)} /> : undefined}
+        toolbar={refreshChrome ? (
+          <>
+            <button type="button" className="composer-ghost" aria-pressed={autoApprove} aria-label={autoApprove ? "Approvals: auto" : "Approvals: ask"} title={autoApprove ? "Auto-approve is on" : "Ask before running"} onClick={() => onAutoApprove?.(!autoApprove)}>{autoApprove ? "Auto" : "Ask"}</button>
+            <span className="composer-toolbar-end">{controls}</span>
+          </>
+        ) : undefined}
+        extra={refreshChrome ? undefined : (chatId ? controls : undefined)}
       />
       </div>
       {chatId && projectDir && panelOpen && (

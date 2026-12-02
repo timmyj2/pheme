@@ -13,6 +13,8 @@ import { ConfirmDialog } from "./Dialog.tsx";
 import { THEMES, parseTheme, themeValue, type Mode } from "./themes/presets.ts";
 import { api, type BootstrapState, type CuratorState, type MemoryState, type ModelOption, type Settings, type SkillSummary } from "./api.ts";
 import { useToast } from "./toast.tsx";
+import { ACCENTS, readAccent, readDensity, saveAccent, saveDensity, type AccentId } from "./appearance.ts";
+import { readShell, saveShell } from "./shell-mode.ts";
 import { TID } from "./testids.ts";
 import { CapabilitiesTabs } from "./components/page/capabilities-tabs.tsx";
 import { PageHeader } from "./components/page/page-header.tsx";
@@ -473,6 +475,9 @@ export function SettingsPage({ state, onChange, onClose }: { state: BootstrapSta
                 id="mode"
                 title="Mode"
               />
+              <AccentRow />
+              <DensityRow />
+              <LayoutRow onWhatMoved={() => window.dispatchEvent(new Event("pheme-what-moved"))} />
             </SettingsPanel>
             <SettingsPanel page="notifications">
               <NotificationSetting />
@@ -515,5 +520,59 @@ export function SettingsPage({ state, onChange, onClose }: { state: BootstrapSta
         </OverlayMain>
       </OverlaySplitLayout>
     </OverlayView>
+  );
+}
+
+function AccentRow() {
+  const [id, setId] = useState(readAccent);
+  return (
+    <SettingRow
+      id="accent"
+      title="Accent"
+      description="Eight colours. Theme's own leaves the palette you picked above."
+      control={
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Accent color">
+          <button type="button" role="radio" aria-checked={id === ""} className={`h-7 rounded border px-2 text-[12px] ${id === "" ? "border-primary" : "border-border"}`} onClick={() => { saveAccent(""); setId(""); }}>Theme</button>
+          {ACCENTS.map((a) => (
+            <button key={a.id} type="button" role="radio" aria-checked={id === a.id} aria-label={a.label} title={a.label} className="size-7 rounded-full border-2" style={{ background: a.color, borderColor: id === a.id ? "var(--dt-foreground)" : "transparent" }} onClick={() => { saveAccent(a.id as AccentId); setId(a.id); }} />
+          ))}
+        </div>
+      }
+    />
+  );
+}
+
+function DensityRow() {
+  const [density, setDensity] = useState(readDensity);
+  return (
+    <SettingRow
+      id="density"
+      title="Spacing"
+      description="Comfortable is the normal layout. Compact tightens the chrome."
+      control={
+        <div className="flex gap-1" role="radiogroup" aria-label="Spacing">
+          {(["comfortable", "compact"] as const).map((d) => (
+            <button key={d} type="button" role="radio" aria-checked={density === d} className={`h-8 rounded border px-3 text-[13px] capitalize ${density === d ? "border-primary bg-primary/15" : "border-border"}`} onClick={() => { saveDensity(d); setDensity(d); }}>{d}</button>
+          ))}
+        </div>
+      }
+    />
+  );
+}
+
+function LayoutRow({ onWhatMoved }: { onWhatMoved: () => void }) {
+  const [shell, setShell] = useState(readShell);
+  return (
+    <SettingRow
+      id="layout"
+      title="Layout"
+      description="The previous layout is the one from before this refresh. Your chats stay where they are."
+      control={
+        <div className="flex flex-wrap gap-1">
+          <button type="button" className="btn" onClick={() => { const next = shell === "refresh" ? "classic" : "refresh"; saveShell(next); setShell(next); }}>{shell === "refresh" ? "Use the previous layout" : "Use the new layout"}</button>
+          <button type="button" className="btn" onClick={onWhatMoved}>What moved</button>
+        </div>
+      }
+    />
   );
 }

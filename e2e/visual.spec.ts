@@ -157,6 +157,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(base + 30_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
+    localStorage.setItem("pheme-what-moved", "seen");
     const css = "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}";
     document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s); });
   });

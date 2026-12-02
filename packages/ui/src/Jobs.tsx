@@ -6,6 +6,7 @@ import { Checkbox } from "./components/ui/checkbox.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { Textarea } from "./components/ui/textarea.tsx";
 import { describeSchedule, formatWhen, overdueSince } from "./jobs-text.ts";
+import { ROUTINE_TEMPLATES, type RoutineTemplate } from "./routine-templates.ts";
 import { LoadError } from "./Pages.tsx";
 import { useToast } from "./toast.tsx";
 
@@ -44,12 +45,27 @@ export function JobsPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
     }
   };
 
+  const applyTemplate = (t: RoutineTemplate) => {
+    setName(t.name);
+    setPrompt(t.prompt);
+    setKind(t.kind);
+    if (t.time) setTime(t.time);
+    if (t.everyMinutes) setMinutes(t.everyMinutes);
+  };
   const now = Date.now();
   return (
     <section className="page wide">
-      <PageHeader title="Scheduled jobs" subtitle="Jobs run only while Pheme is open. A job missed while Pheme was closed runs once when it starts." />
+      <PageHeader title="Routines" subtitle="Scheduled jobs. They run only while Pheme is open. A job missed while Pheme was closed runs once when it starts." />
       <div className="panel">
-        <h3>New job</h3>
+        <h3>Start from</h3>
+        <div className="row" role="group" aria-label="Routine templates">
+          {ROUTINE_TEMPLATES.map((t) => (
+            <button key={t.id} type="button" className="btn" onClick={() => applyTemplate(t)}>{t.label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="panel">
+        <h3>New routine</h3>
         <label className="field">Name<Input value={name} onChange={(e) => setName(e.target.value)} /></label>
         <label className="field">What should it do?<Textarea rows={3} value={prompt} onChange={(e) => setPrompt(e.target.value)} /></label>
         <div className="field">
@@ -71,11 +87,11 @@ export function JobsPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
           Allow this job to run shell commands and edit files (cannot be changed later)
         </label>
         <div className="row">
-          <button className="btn primary" disabled={!name.trim() || !prompt.trim()} onClick={() => void create()}>Create job</button>
+          <button className="btn primary" disabled={!name.trim() || !prompt.trim()} onClick={() => void create()}>Create routine</button>
         </div>
       </div>
       <div className="panel">
-        <h3>Jobs</h3>
+        <h3>Your routines</h3>
         {loadError && jobs.length === 0 && <LoadError error={loadError} onRetry={load} />}
         {jobs.length === 0 && <p className="muted small">No jobs yet.</p>}
         {jobs.map((j) => {

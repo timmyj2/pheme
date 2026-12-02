@@ -123,3 +123,8 @@ Verified on Linux: `npm run verify` (check:docs, lint, typecheck, 742 unit tests
 ## v0.6.0 (2026-12-02)
 Replaced the open-P logo with the graph mark: a monoline capital P, five linked nodes in the bowl, a cursor square under the stem, and the lowercase wordmark pheme in JetBrains Mono. The mark stays emerald on light themes and mint on dark ones; the word follows the theme text colour. Same drawing on the favicon and the install icons (slate tile, light tile when the system is light). Sidebar, empty chat, loading screen and signed-out screen all use it.
 Verified on Linux: check:docs, lint, typecheck, unit tests, build, smoke, verify, and `npm run screenshots` (7 visual states; the harness has no pixel baseline). Not re-run: Playwright e2e (the settings-search test is still the known order-dependent failure), Windows, real Copilot, real GitHub PRs.
+
+## v0.7.0 (2026-12-02)
+Desktop refresh adapted from the Hermes redesign, using only features Pheme already has. A slim icon rail, a flat recent chat list as well as project groups (sections collapse), a composer with Ask/Auto, model and effort on top and attach/send below, Routines with templates, an agent detail panel, eight accent colours, comfortable/compact spacing, and a dismissible What moved guide that search can reopen. The previous layout stays in Settings → Appearance. Nothing in ~/.pheme is rewritten.
+Skipped: connections, machines, voice, channels, plugins, artwork backgrounds, and a separate artifact library (Pheme has no such store).
+Verified on Linux with check:docs, lint, typecheck, unit tests, build, smoke, verify and screenshots. Not re-run: Playwright e2e (settings-search remains the known order-dependent failure), Windows, real Copilot, real GitHub.

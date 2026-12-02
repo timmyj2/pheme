@@ -19,9 +19,9 @@ chat with a session list, skills and memory that improve themselves, sub-agents,
    npm i -g @github/copilot@1.0.112
    ```
 3. **Sign in to Copilot.** Type `copilot` and press Enter. When it starts, type `/login` and follow the steps in your browser. Then close it (press Ctrl+C twice).
-4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.6.0.zip`.
+4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.7.0.zip`.
 5. **Unzip it.** Right-click the zip, choose **Extract All**, and pick a folder you'll remember, for example `C:\Users\<you>\pheme`. If Windows blocks the files, right-click the zip first, choose **Properties**, tick **Unblock**, click OK, then extract.
-6. **Check everything works.** Open the unzipped `pheme-v0.6.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
+6. **Check everything works.** Open the unzipped `pheme-v0.7.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
 
 **Every day**
 
@@ -53,13 +53,13 @@ Demo data in fake mode, not real chats.
 
 ## What it does
 
-- **Look and layout:** a tab strip across the top (drag to reorder), a left rail with **Sessions** and **Agents**, a docked right panel (**Files** and **Changes**) and a status bar with the version and text-size buttons. Default theme is gold on navy; every control has a visible focus ring and the app honours reduced motion.
+- **Look and layout:** a slim icon rail (Chats, Agents, Capabilities, Prompts, Routines, Settings), a chat list that can show every chat newest-first or grouped by project, a tab strip (drag to reorder), a floating composer, a docked right panel (**Files** and **Changes**) and a status bar. Settings → Appearance has eight accent colours, light/dark, comfortable/compact spacing, and **Use the previous layout** to go back. Default theme is gold on navy; every control has a visible focus ring and the app honours reduced motion.
 - **Chat:** session list with search, pin, archive and projects. The reply is markdown with tables and code cards, tool steps collapse into a short summary, and the composer shows a status line for your branch and changed files. Type while Pheme is replying to queue a follow-up. Shell commands and file edits show an approval card (Allow once / Allow for this chat / Deny). Reads run without asking. Settings has an **Auto-approve all** switch, off by default.
 - **Memory:** two small stores (user profile, environment) loaded into every new chat. View and edit them on the Memory page. Every 10 user messages a background review saves new facts.
 - **Skills:** reusable procedures in `~/.pheme/skills`. After a turn with 10+ tool steps, a background review saves or patches a skill.
 - **Skill curator:** every 7 days (while Pheme is open) overlapping skills are merged and long-unused ones archived. Nothing is deleted; archives live in `skills/.archive`.
 - **Agents:** the model can start sub-agents in their own sessions (up to 3 at once) and shows each as a card. Saved agent profiles are also handed to Copilot as custom agents.
-- **Scheduled jobs:** daily, every-N-minutes or one-time prompts. Jobs run only while Pheme is open; a missed job runs once at start. A job can run commands or edit files only if you allowed that when you created it.
+- **Routines** (scheduled jobs): daily, every-N-minutes or one-time prompts, including a morning note and a weekly review to start from. They run only while Pheme is open; a missed run happens once at start. A routine can run commands or edit files only if you allowed that when you created it.
 - **Appearance:** 12 themes with light/dark/system modes. **Ctrl+K** opens the command palette and **Alt+N** starts a new session. Shortcuts and text size can be changed in Settings.
 - **Projects and Git:** give a chat a project folder; Copilot works there. The **Changes** tab in the right panel shows changed files and diffs, and lets you commit (you pick the files and confirm; it never commits on `main` without a new branch, and asks before committing anything that looks like a secret), undo the last commit, push, and open a pull request with the GitHub CLI (`gh`). It never force-pushes. Without `gh`, it offers a link to open the pull request on GitHub.
 - **Branches and stash:** switch or create branches from the Changes panel. If a switch would overwrite your unsaved work, Pheme asks first and can set the work aside (stash) for you; restoring is one click. Nothing is ever discarded.

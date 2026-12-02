@@ -24,6 +24,10 @@ import { useToast } from "./toast.tsx";
 import { useRoute, type View } from "./router.ts";
 import { TID } from "./testids.ts";
 import { Logo } from "./logo.tsx";
+import { IconRail } from "./IconRail.tsx";
+import { WhatMoved } from "./WhatMoved.tsx";
+import { applyAppearance } from "./appearance.ts";
+import { readShell, saveShell, whatMovedSeen, type ShellMode } from "./shell-mode.ts";
 
 const TEXT_STEPS = [80, 90, 100, 110, 125];
 /** Chat text scale (transcript and composer) when the person has not chosen one. */
@@ -68,6 +72,14 @@ export function App() {
   const [unread, setUnread] = useState<Set<string>>(new Set());
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
+  const [shell, setShell] = useState<ShellMode>(readShell);
+  const [moved, setMoved] = useState(() => readShell() === "refresh" && !whatMovedSeen());
+  useEffect(() => { document.documentElement.dataset.shell = shell; applyAppearance(); }, [shell]);
+  useEffect(() => {
+    const open = () => setMoved(true);
+    window.addEventListener("pheme-what-moved", open);
+    return () => window.removeEventListener("pheme-what-moved", open);
+  }, []);
   const [confirmDelete, setConfirmDelete] = useState<ChatRow | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(HIDE_KEY) === "1"; } catch { return false; } });
@@ -289,7 +301,12 @@ export function App() {
       { id: "memory", label: "Go to Memory", run: () => go({ view: "memory" }) },
       { id: "agents", label: "Go to Agents", run: () => go({ view: "agents" }) },
       { id: "prompts", label: "Go to Prompts", run: () => go({ view: "prompts" }) },
-      { id: "jobs", label: "Go to Scheduled jobs", run: () => go({ view: "jobs" }) },
+      { id: "jobs", label: "Go to Routines", hint: "scheduled jobs", run: () => go({ view: "jobs" }) },
+      { id: "jobs-old", label: "Scheduled jobs", hint: "now Routines", run: () => go({ view: "jobs" }) },
+      { id: "cron", label: "Cron jobs", hint: "now Routines", run: () => go({ view: "jobs" }) },
+      { id: "sessions", label: "Sessions", hint: "now Chats", run: () => go({ view: "chat", chatId: null }) },
+      { id: "moved", label: "What moved", run: () => setMoved(true) },
+      { id: "shell", label: shell === "refresh" ? "Use the previous layout" : "Use the new layout", run: () => { const next = shell === "refresh" ? "classic" : "refresh"; saveShell(next); setShell(next); } },
       { id: "settings", label: "Go to Settings", run: () => go({ view: "settings" }) },
       { id: "help", label: "Keyboard shortcuts", hint: "?", run: () => setHelp(true) },
       { id: "sidebar", label: hidden ? "Show sidebar" : "Hide sidebar", hint: formatCombo(keys.sidebar), run: () => setHidden((h) => !h) },
@@ -309,7 +326,7 @@ export function App() {
     const skillCmds = skillNames.map((n) => ({ id: `skill-${n}`, label: `Open skill: ${n}`, hint: "skill", run: () => go({ view: "skills", name: n }) }));
     const chatCmds = chats.map((c) => ({ id: c.id, label: c.title, hint: c.archived ? "archived chat" : "chat", run: () => openChat(c.id) }));
     return [...pageCmds, ...themeCmds, ...skillCmds, ...chatCmds];
-  }, [chats, state, activeChat, skillNames, hidden, go, newChat, openChat, patchChat, setSetting]);
+  }, [chats, state, activeChat, skillNames, hidden, shell, go, newChat, openChat, patchChat, setSetting]);
 
   if (conn.status === "unauthorized" || (!state && conn.error)) {
     return (
@@ -328,7 +345,8 @@ export function App() {
   const view: View = route.view;
   const offline = conn.status === "offline";
   const pageTitle = view === "chat" ? (activeChat?.title ?? "New chat") : { skills: "Skills", memory: "Memory", agents: "Agents", prompts: "Prompts", jobs: "Scheduled jobs", settings: "Settings" }[view];
-  const shellClass = `shell${hidden ? " sidebar-hidden" : ""}${drawer ? " drawer-open" : ""}`;
+  const isRefresh = shell === "refresh";
+  const shellClass = `shell${isRefresh ? " shell-refresh" : ""}${hidden ? " sidebar-hidden" : ""}${drawer ? " drawer-open" : ""}`;
   const tabs = [...chats].filter((c) => !c.archived && !c.hidden).sort((a, b) => (a.tabOrder ?? 1e9) - (b.tabOrder ?? 1e9) || b.updatedAt - a.updatedAt).slice(0, 6);
   if (activeChat && !tabs.some((c) => c.id === activeChat.id)) tabs.unshift(activeChat);
   const dropTab = (targetId: string) => {
@@ -348,8 +366,11 @@ export function App() {
     <div className={shellClass} data-testid={TID.shell} data-drawer-open={drawer ? "true" : undefined} data-sidebar-hidden={hidden ? "true" : undefined}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       <div className="workspace">
+      {isRefresh && <IconRail view={view} attention={chats.some((c) => c.waiting)} onView={(v) => go(v === "skills" ? { view: "skills", name: null } : v === "chat" ? { view: "chat", chatId: activeId } : ({ view: v } as never))} />}
       <div className="sidebar-wrap" data-testid={TID.sidebarWrap}>
         <Sidebar
+          chatWord={isRefresh ? "Chats" : undefined}
+          newWord={isRefresh ? "New chat" : undefined}
           chats={chats}
           activeId={activeId}
           view={view}
@@ -404,6 +425,9 @@ export function App() {
               defaultModel={state.settings.model}
               reasoningEffort={state.settings.reasoningEffort}
               collapseThinking={state.settings.collapseThinking}
+              refreshChrome={isRefresh}
+              autoApprove={state.settings.autoApproveAll}
+              onAutoApprove={(on) => void setSetting({ autoApproveAll: on })}
               onReasoningEffort={(e) => void setSetting({ reasoningEffort: e })}
               offline={offline}
               folderInTop={!sidebarOpen}
@@ -439,6 +463,7 @@ export function App() {
         </span>
         <span>v{state.version}</span>
       </footer>
+      {moved && <WhatMoved onClose={() => setMoved(false)} />}
       {palette && <Palette commands={commands} onClose={() => setPalette(false)} />}
       {help && <ShortcutsHelp onClose={() => setHelp(false)} />}
       {leaving && <ConfirmDialog title="Discard unsaved changes?" body="You have edits that are not saved. Leaving this page will discard them." confirmLabel="Discard" danger onConfirm={() => { const go = leaving; setLeaving(null); clearUnsaved(); go(); }} onClose={() => setLeaving(null)} />}

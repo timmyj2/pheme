@@ -12,6 +12,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
 html:not(.dark) .pheme-logo .pheme-mark { color: #119a63; }
 .pheme-word { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 400; letter-spacing: -0.04em; color: var(--dt-foreground); }
 .fatal h1 { margin: 0; font: inherit; }
+.attention-dot { width: 7px; height: 7px; border-radius: 50%; background: #e07a2f; flex: none; }
+.composer-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 2px 2px 6px; }
+.composer-toolbar-end { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.icon-rail { display: none; }
+.shell-refresh .icon-rail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-right: 1px solid var(--dt-border); background: var(--dt-sidebar); }
+.shell-refresh .rail-btn { position: relative; display: flex; width: 56px; flex-direction: column; align-items: center; gap: 2px; border: 0; border-radius: 8px; background: transparent; color: var(--dt-muted-foreground); font-size: 9px; padding: 6px 2px; cursor: pointer; }
+.shell-refresh .rail-btn[aria-current="page"] { color: var(--dt-foreground); background: color-mix(in srgb, var(--dt-primary) 16%, transparent); }
+.rail-dot { position: absolute; top: 4px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: #e07a2f; }
+.shell-refresh .sidebar nav[aria-label="Pages"] { display: none !important; }
+.shell-refresh .composer { border-radius: 16px; box-shadow: var(--shadow-float); }
+.what-moved { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: color-mix(in srgb, var(--dt-background) 40%, transparent); }
+.what-moved-card { width: min(420px, calc(100% - 32px)); padding: 20px; border-radius: 16px; background: var(--dt-popover); border: 1px solid var(--dt-border); }
+.what-moved-card ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.what-moved-card li { display: flex; gap: 8px; align-items: baseline; }
+html[data-density="compact"] { --sidebar-w: 232px; }
+html[data-density="compact"] .composer-toolbar, html[data-density="compact"] .sidebar { font-size: 12px; }
+@media (max-width: 720px) {
+  .shell-refresh .icon-rail { display: none; }
+  .shell-refresh .sidebar nav[aria-label="Pages"] { display: flex !important; }
+}
 .small { font-size: 12px; }
 .over { color: var(--dt-destructive-text); }
 .fatal { height: 100%; display: grid; place-content: center; text-align: center; gap: 8px; }

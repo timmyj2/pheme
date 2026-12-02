@@ -20,6 +20,8 @@ export function AgentsPage({ onOpenChat }: { onOpenChat: (id: string) => void })
   const toast = useToast();
   const [loadError, setLoadError] = useState("");
   const [confirm, setConfirm] = useState<AgentProfile | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
+  const focused = profiles.find((p) => p.name === focus) ?? null;
   const load = () => {
     api.agentRuns().then((r) => { setRuns(r); setLoadError(""); }).catch((e: Error) => setLoadError(e.message));
     api.agentProfiles().then(setProfiles).catch(() => {});
@@ -59,7 +61,9 @@ export function AgentsPage({ onOpenChat }: { onOpenChat: (id: string) => void })
         {profiles.length === 0 && !edit && <p className="muted small">No saved agents yet.</p>}
         {profiles.map((p) => (
           <div key={p.name} className="job">
-            <div className="job-main"><strong>{p.name}</strong><div className="muted small">{p.description}</div></div>
+            <button type="button" className="job-main border-0 bg-transparent p-0 text-left" onClick={() => setFocus(p.name)}>
+              <strong>{p.name}</strong><div className="muted small">{p.description}</div>
+            </button>
             <div className="row">
               <button className="btn" onClick={() => open(p, p.tools.join(", "))}>Edit</button>
               <button className="btn danger" onClick={() => setConfirm(p)}>Archive</button>
@@ -79,6 +83,18 @@ export function AgentsPage({ onOpenChat }: { onOpenChat: (id: string) => void })
           </div>
         )}
       </div>
+      {focused && (
+        <div className="panel" aria-label={`Agent ${focused.name}`}>
+          <h3>{focused.name}</h3>
+          <p className="muted small">{focused.description}</p>
+          <h4 className="mt-3 text-[13px]">Instructions</h4>
+          <pre className="whitespace-pre-wrap text-[13px]">{focused.instructions || "No instructions yet."}</pre>
+          <p className="muted small">Tools: {focused.tools.length ? focused.tools.join(", ") : "all"}</p>
+          <h4 className="mt-3 text-[13px]">Recent activity</h4>
+          {runs.filter((r) => r.name === focused.name).slice(0, 8).map((r) => <AgentCard key={r.id} run={r} onOpenChat={onOpenChat} />)}
+          {runs.every((r) => r.name !== focused.name) && <p className="muted small">No runs of this agent yet.</p>}
+        </div>
+      )}
       <div className="panel">
         <h3>History</h3>
         {runs.filter((r) => r.status !== "running").length === 0 && <p className="muted small">No finished runs yet.</p>}

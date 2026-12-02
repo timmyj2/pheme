@@ -42,6 +42,8 @@ interface Props {
   onRemoveQueued: (i: number) => void;
   /** Sits in the box, before Send. Used for the model and effort pills. */
   extra?: ReactNode;
+  /** A row along the top of the box (approval mode, model, effort). Kept off the send button. */
+  toolbar?: ReactNode;
   /** The chat's repository, for the strip at the top of the box. Omitted when the folder is not a repository. */
   git?: GitStrip | null;
   /** Agent runs still going in this chat (shown in the status stack). */
@@ -50,7 +52,7 @@ interface Props {
   todos?: TodoItem[];
 }
 
-export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ chatId, busy, offline, queue, hasMessages, projectDir, onSend, onStop, onRemoveQueued, extra, git, activity = [], todos }, ref) {
+export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ chatId, busy, offline, queue, hasMessages, projectDir, onSend, onStop, onRemoveQueued, extra, toolbar, git, activity = [], todos }, ref) {
   const [text, setText] = useState(() => loadDraft(chatId));
   const latest = useRef(text); // the current text, readable from cleanup code after the textarea is gone
   latest.current = text;
@@ -240,6 +242,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ ch
       )}
       <div className={`composer${tooLong ? " too-long" : ""}${busy ? " is-busy" : ""}`} data-testid={TID.composerBox}>
         <input ref={picker} type="file" multiple hidden accept={ACCEPT} aria-hidden="true" tabIndex={-1} onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ""; }} />
+        {toolbar && <div className="composer-toolbar">{toolbar}</div>}
         {git && (
           <div className="composer-strip" aria-label="Repository">
             <IconGitBranch className="size-3.5 shrink-0" aria-hidden="true" />
