@@ -126,6 +126,7 @@ Verified on Linux: check:docs, lint, typecheck, unit tests, build, smoke, verify
 
 ## v0.13.0 (2026-12-02)
 Inbox, items and a compact log. The rail Inbox lists approvals that are waiting, routines whose last run failed, and routines that finished, with a count. The right panel has an Items tab for files touched, links in the reply and attachments. Appearance can switch the transcript to a compact log, one row per tool call. A new chat says Welcome and keeps the suggestion chips. Routines have Create in chat, which opens a chat with the draft instead of saving it. Stop this agent aborts one parallel sub-agent through `POST /api/chats/:id/agents/:runId/stop` and leaves the parent turn running. A Copilot-delegated agent has no separate abort, so that button is only on a parallel session.
+The README install steps are one section for a new computer and one for updating. The v0.13.0 tag publishes `pheme-v0.13.0.zip` through the release workflow.
 Verified on Linux with the full check run and screenshots. Not re-run: Playwright e2e (settings-search remains order-dependent), Windows, real Copilot.
 
 ## v0.12.0 (2026-12-02)

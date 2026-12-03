@@ -9,38 +9,35 @@ chat with a session list, skills and memory that improve themselves, sub-agents,
 - Ships as one ready-to-run file: `pheme.mjs` plus `start-pheme.cmd`. No `npm install` where it runs.
 - Works on Windows and macOS. All data lives in `~/.pheme` (`%USERPROFILE%\.pheme` on Windows), never in the repo.
 
-## On your work computer (Windows): step by step
+## Install on a new computer (e.g. at work)
 
-**One-time setup**
+Do this once. You need Node and GitHub Copilot CLI. Pheme itself is a zip. You do not run `npm install` for Pheme.
 
-1. **Check Node.** Press the Windows key, type `cmd`, press Enter. In the black window type `node -v` and press Enter. You need `v22.12` or higher. If it says something older or "not recognized", ask IT for a newer Node.
-2. **Install Copilot CLI (the exact version).** In the same window type:
+1. **Check Node.** Open a terminal (`cmd` on Windows: press the Windows key, type `cmd`, press Enter). Type `node -v` and press Enter. You need `v22.12` or higher. If it is older or "not recognized", ask IT for a newer Node.
+2. **Install Copilot CLI, this exact version.** In the same window:
    ```
    npm i -g @github/copilot@1.0.112
    ```
-3. **Sign in to Copilot.** Type `copilot` and press Enter. When it starts, type `/login` and follow the steps in your browser. Then close it (press Ctrl+C twice).
+3. **Sign in.** Type `copilot` and press Enter. When it starts, type `/login` and finish the steps in the browser. Then close it (Ctrl+C twice).
 4. **Download Pheme.** Open https://github.com/timmyj2/pheme/releases/latest, scroll to **Assets**, and click `pheme-v0.13.0.zip`.
-5. **Unzip it.** Right-click the zip, choose **Extract All**, and pick a folder you'll remember, for example `C:\Users\<you>\pheme`. If Windows blocks the files, right-click the zip first, choose **Properties**, tick **Unblock**, click OK, then extract.
-6. **Check everything works.** Open the unzipped `pheme-v0.13.0` folder, click its address bar, type `cmd` and press Enter. Then type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS` (a `WARN` about models is fine). If a line says `FAIL`, it tells you what to fix.
+5. **Unzip it.** Right-click the zip, choose **Extract All**, and put it somewhere you will remember, for example `C:\Users\<you>\pheme`. The zip contains a folder named `pheme-v0.13.0`; that folder (or a copy of its files) is what you keep. If Windows blocks the files, right-click the zip first, open **Properties**, tick **Unblock**, click OK, then extract.
+6. **Check it.** Open that folder, click the address bar, type `cmd`, and press Enter. Type `start-pheme.cmd doctor` and press Enter. Every line should say `PASS`. A `WARN` about models is fine. A `FAIL` line tells you what to fix.
+7. **Start it.** Double-click `start-pheme.cmd`. A black window opens and your browser opens Pheme. Leave that window open while you use it. Closing it stops Pheme. If the browser does not open, copy the `Open: http://127.0.0.1:...` line from the black window into the browser. Use that exact link. It has a one-time key that changes every start.
+8. **Optional: install as an app.** In Chrome or Edge, use the install icon in the address bar (or the menu, **Install Pheme**). After you have started Pheme once with the launcher, the installed window can open on its own. If the key is out of date, start Pheme again with `start-pheme.cmd`.
 
-**Every day**
+**Mac (and anywhere else):** the same steps, except the check is `node pheme.mjs doctor` and each start is `node pheme.mjs`.
 
-1. Double-click `start-pheme.cmd`. A black window opens and your browser opens Pheme.
-2. Leave the black window open while you use Pheme. Closing it (or pressing Ctrl+C in it) stops Pheme.
-3. If the browser doesn't open, copy the `Open: http://127.0.0.1:...` link from the black window into your browser. Use that exact link, because it contains a one-time key that changes each time you start Pheme.
+Your chats, skills and memory are stored in `%USERPROFILE%\.pheme` on Windows and `~/.pheme` on a Mac. Each computer has its own folder. Chats do not sync between machines.
 
-**Good to know**
+If Pheme says your Copilot CLI is newer than this build understands, repeat step 2.
 
-- Pheme asks before it runs a command or edits a file. Click **Allow once**, **Allow for this chat** or **Deny**.
-- Your chats, skills and memory are saved in `C:\Users\<you>\.pheme`. Nothing is sent anywhere except to Copilot.
-- To update, download the newer zip and unzip it over the old folder. Your data stays where it is.
-- If Pheme says your Copilot CLI is "newer than this build understands", run step 2 again.
+## Updating to a new version
 
-**On your Mac or any other machine**, the steps are the same except you start it with `node pheme.mjs` instead of `start-pheme.cmd`.
+1. Download the newer zip from https://github.com/timmyj2/pheme/releases/latest.
+2. Unzip it over the old folder, or replace that folder. Keep the same place if you can, so your shortcut still works.
+3. Start Pheme the same way as before (`start-pheme.cmd`, or `node pheme.mjs` on a Mac).
 
-Try it without Copilot: `node pheme.mjs --fake` (a scripted fake engine; type `steps 10`, `run ls`, `remember I like tea`, `parallel a|b|c`, `think about X` for a reasoning block, intent, todos, progress and a title).
-
-Options: `--port <n>`, `--no-open`, `--data-dir <path>`, `--fake`.
+Chats, skills and memory stay in `%USERPROFILE%\.pheme` / `~/.pheme`. Replacing the program folder does not delete them. Another computer still has its own `.pheme`, so an update on one machine does not copy chats to the other.
 
 ## Screenshots
 
@@ -85,6 +82,8 @@ npm run check:docs     # versions, README zip name and screenshot files agree
 npm run screenshots    # rebuild and retake the README screenshots from demo data
 node dist/pheme.mjs --fake
 ```
+
+`node pheme.mjs --fake` runs a scripted engine with no Copilot account (`steps 10`, `run ls`, `remember I like tea`, `parallel a|b|c`, `think about X`). Options: `--port <n>`, `--no-open`, `--data-dir <path>`, `--fake`.
 
 Layout: `packages/server` (engines, API, stores, tools, loops, curator, scheduler, doctor), `packages/ui` (React UI). Decisions made while building are in [`docs/DECISIONS.md`](docs/DECISIONS.md); the plan is [`docs/PLAN.md`](docs/PLAN.md); status is in [`PROGRESS.md`](PROGRESS.md).
 
