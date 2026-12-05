@@ -142,7 +142,18 @@ export class App {
     if (!meta) throw new HttpError(404, "no such chat");
     if (this.isBusy(chatId)) throw new HttpError(409, "Wait for the current reply to finish (or stop it) before changing the folder.");
     const projectDir = dir === null ? undefined : checkProjectDir(dir);
-    const updated = this.store.update(chatId, { projectDir })!;
+    const updated = this.store.update(chatId, { projectDir, ...(dir === null ? { worktreeBase: undefined } : {}) })!;
+    await this.dropSession(chatId);
+    return updated;
+  }
+
+  /** Point a chat at a worktree it just created, and remember which branch to merge back into. */
+  async useWorktree(chatId: string, dir: string, base: string): Promise<ChatMeta> {
+    const meta = this.store.get(chatId);
+    if (!meta) throw new HttpError(404, "no such chat");
+    if (this.isBusy(chatId)) throw new HttpError(409, "Wait for the current reply to finish (or stop it) before changing the folder.");
+    const projectDir = checkProjectDir(dir);
+    const updated = this.store.update(chatId, { projectDir, worktreeBase: base })!;
     await this.dropSession(chatId);
     return updated;
   }

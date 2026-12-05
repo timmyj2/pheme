@@ -57,6 +57,7 @@ let dataDir = "";
 let hockeyDir = "";
 let mainChat = "";
 let activityChat = "";
+let setupChat = "";
 let base = 0;
 
 function git(cwd: string, ...a: string[]) {
@@ -161,6 +162,8 @@ test.beforeAll(async ({}, info) => {
       { type: "idle" },
     ],
   });
+  setupChat = seedChat({ title: "Plan the season", ageMs: 0, dir: hockeyDir, events: [] });
+  git(hockeyDir, "worktree", "add", "-b", "feature", path.join(root, "hockey-app-worktrees", "feature"), "main");
   seedChat({ title: "Orchestrate subagents to review the build", ageMs: 7 * D, dir: hockeyDir });
   seedChat({ title: "Review Notion practice exam", ageMs: 3 * D, dir: dp });
   seedChat({ title: "Access noop data", ageMs: 2 * H });
@@ -283,6 +286,35 @@ test("log", async ({ page }) => {
   await expect(page.getByText("Ran command")).toBeVisible();
   await expect(page.locator(".tool-detail")).toHaveCount(0);
   files.log = await shoot(page, "log");
+});
+
+test("branch-setup", async ({ page }) => {
+  await api(page, "PUT", "/api/settings", { theme: "light" });
+  await visit(page, `#/chat/${setupChat}`);
+  await expect(page.getByTestId("branch-setup")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stay on main" })).toBeVisible();
+  files["branch-setup"] = await shoot(page, "branch-setup", page.getByTestId("branch-setup"));
+});
+
+test("branch-chip", async ({ page }) => {
+  await visit(page, `#/chat/${mainChat}`);
+  await page.getByTestId("branch-chip").click();
+  await expect(page.getByRole("dialog", { name: "Branch actions" })).toBeVisible();
+  files["branch-chip"] = await shoot(page, "branch-chip");
+});
+
+test("worktrees", async ({ page }) => {
+  await visit(page, `#/chat/${mainChat}`);
+  await page.getByRole("button", { name: "Show the right panel" }).click();
+  await page.getByRole("tab", { name: /^Changes/ }).click();
+  await expect(page.getByTestId("worktree-list")).toBeVisible();
+  files.worktrees = await shoot(page, "worktrees", page.getByTestId("worktree-list"));
+});
+
+test("branch-dark", async ({ page }) => {
+  await visit(page, `#/chat/${setupChat}`);
+  await expect(page.getByTestId("branch-setup")).toBeVisible();
+  files["branch-dark"] = await shoot(page, "branch-dark");
 });
 
 test("composer", async ({ page }) => {

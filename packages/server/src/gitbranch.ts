@@ -76,6 +76,48 @@ async function guardIdle(root: string): Promise<void> {
   if (st.files.some((f) => f.staged === "conflicted" || f.unstaged === "conflicted")) throw new HttpError(409, "Some files have merge conflicts. Resolve them first.");
 }
 
+export interface StartBranchRequest {
+  name: string;
+  /** Branch to start from. Empty means the branch you are on now. Local refs only, no fetch. */
+  base?: string;
+  /** Keep uncommitted changes on the new branch. Only possible when the base is the current branch. */
+  carry?: boolean;
+}
+
+/** Create a branch and switch to it. A dirty tree is carried or stashed; it is never discarded. */
+export function gitStartBranch(cwd: string, req: StartBranchRequest): Promise<SwitchResult> {
+  return withRepoLock(cwd, async () => {
+    const root = await rootOf(cwd);
+    const name = typeof req.name === "string" ? req.name.trim() : "";
+    if (!(await validBranchName(root, name))) throw new HttpError(400, `"${name}" is not a valid branch name.`);
+    await guardIdle(root);
+    const st = await gitStatus(root);
+    if (!st.hasCommits) throw new HttpError(409, "This repository has no commits yet, so there is nothing to branch from. Make a first commit.");
+    if ((await runGit(root, ["show-ref", "--verify", "--quiet", `refs/heads/${name}`])).ok) throw new HttpError(409, `A branch called "${name}" already exists. Pick another name, or switch to it.`);
+    const current = st.detached ? "" : (st.branch ?? "");
+    const base = typeof req.base === "string" ? req.base.trim() : "";
+    const fromHere = !base || base === current;
+    if (base && !fromHere) {
+      if (!(await runGit(root, ["show-ref", "--verify", "--quiet", `refs/heads/${base}`])).ok) throw new HttpError(404, `There is no local branch called "${base}".`);
+    }
+    const dirty = st.files.length > 0;
+    if (dirty && req.carry && !fromHere) throw new HttpError(409, "Carrying your changes only works when the new branch starts from the one you are on. Stash them, or start from the current branch.");
+    let stashed = false;
+    if (dirty && !req.carry) {
+      const put = await runGit(root, ["stash", "push", "--include-untracked", "-m", `Pheme: set aside before creating ${name}`], { literal: false });
+      if (!put.ok) throw new HttpError(lockMessage(put.stderr) ? 409 : 500, lockMessage(put.stderr) ?? (put.stderr || "Could not set your changes aside."));
+      stashed = !/No local changes/i.test(put.stdout);
+    }
+    const args = fromHere ? ["switch", "-c", name] : ["switch", "-c", name, base];
+    const r = await runGit(root, args);
+    if (!r.ok) {
+      if (stashed) await runGit(root, ["stash", "pop", "--index"], { literal: false });
+      throw new HttpError(lockMessage(r.stderr) ? 409 : 500, lockMessage(r.stderr) ?? (r.stderr || "Could not create the branch."));
+    }
+    return { branch: name, created: true, stashed };
+  });
+}
+
 export function gitSwitch(cwd: string, req: SwitchRequest): Promise<SwitchResult> {
   return withRepoLock(cwd, async () => {
     const root = await rootOf(cwd);

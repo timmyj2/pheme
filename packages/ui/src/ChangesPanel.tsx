@@ -2,6 +2,7 @@ import { GlyphSpinner } from "./components/ui/glyph-spinner.tsx";
 import { IconRefresh } from "./lib/icons.ts";
 import { useEffect, useState } from "react";
 import { BranchBar } from "./BranchBar.tsx";
+import { WorktreeList } from "./WorktreeList.tsx";
 import { CommitBox } from "./CommitBox.tsx";
 import { ShipBox } from "./ShipBox.tsx";
 import { api, type ChangedFile, type FileDiff, type GitStatus } from "./api.ts";
@@ -67,9 +68,11 @@ interface Props {
   onRefresh: () => void;
   /** A reply is running: committing is paused so files are not changed underneath it. */
   busy?: boolean;
+  dir?: string;
+  onOpenChat?: (id: string) => void;
 }
 
-export function ChangesPanel({ chatId, status, error, loading, onRefresh, busy = false }: Props) {
+export function ChangesPanel({ chatId, status, error, loading, onRefresh, busy = false, dir, onOpenChat }: Props) {
   const staged = status?.files.filter((f) => f.staged && f.unstaged !== "conflicted") ?? [];
   const unstaged = status?.files.filter((f) => f.unstaged && f.unstaged !== "untracked" && f.unstaged !== "conflicted") ?? [];
   const untracked = status?.files.filter((f) => f.unstaged === "untracked") ?? [];
@@ -92,6 +95,7 @@ export function ChangesPanel({ chatId, status, error, loading, onRefresh, busy =
         <button className="icon-btn rounded p-0.5 text-muted-foreground hover:text-foreground" aria-label="Refresh changes" title="Refresh" onClick={onRefresh} disabled={loading}>{loading ? <GlyphSpinner /> : <IconRefresh className="size-3.5" aria-hidden="true" />}</button>
       </div>
       {status?.repo && !status.problem && status.hasCommits && <BranchBar key={`branch-${chatId}`} chatId={chatId} status={status} busy={busy} onChanged={onRefresh} />}
+      {status?.repo && !status.problem && status.hasCommits && onOpenChat && <WorktreeList chatId={chatId} currentDir={dir} busy={busy} onOpenChat={onOpenChat} onChanged={onRefresh} />}
       <div className="changes-body">
         {error && <p className="notice error" role="alert">{error}</p>}
         {!status && !error && <p className="muted small">Loading…</p>}

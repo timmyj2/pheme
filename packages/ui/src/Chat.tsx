@@ -1,3 +1,5 @@
+import { BranchChip } from "./BranchChip.tsx";
+import { BranchSetup } from "./BranchSetup.tsx";
 import { ContextMeter } from "./ContextMeter.tsx";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -25,6 +27,10 @@ interface Props {
   reasoningEffort?: string;
   /** The "Collapse thinking by default" setting. */
   collapseThinking?: boolean;
+  /** Ask which branch to use before the first message. Default on. */
+  askBranch?: boolean;
+  /** Chat title, used to suggest a branch name. */
+  chatTitle?: string;
   onReasoningEffort?: (effort: string) => void;
   offline: boolean;
   composerRef: RefObject<ComposerHandle | null>;
@@ -45,7 +51,7 @@ interface Props {
   onAutoApprove?: (on: boolean) => void;
 }
 
-export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaultModel, reasoningEffort = "", collapseThinking = false, onReasoningEffort, offline, folderInTop, refreshChrome, autoApprove = false, onAutoApprove, composerRef, autoSend, autoFiles, onAutoSent, onCreate, onChanged, onOpenChat, onBusy }: Props) {
+export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaultModel, reasoningEffort = "", collapseThinking = false, askBranch = true, chatTitle = "New chat", onReasoningEffort, offline, folderInTop, refreshChrome, autoApprove = false, onAutoApprove, composerRef, autoSend, autoFiles, onAutoSent, onCreate, onChanged, onOpenChat, onBusy }: Props) {
   const toast = useToast();
   const chat = useChat(chatId, { onChange: onChanged, onError: (m) => toast.error(m), onRestore: (text, files) => { composerRef.current?.insert(text); composerRef.current?.addFiles(files); } });
   const sentAuto = useRef(false);
@@ -67,6 +73,15 @@ export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaul
   useEffect(() => { setFolderSlot(document.getElementById("top-right")); }, [chatId, folderInTop]);
   const togglePanel = () => setPanelOpen((o) => { const next = !o; try { localStorage.setItem("pheme-changes-open", next ? "1" : "0"); } catch { /* private mode */ } return next; });
   const git = useGit(chatId, projectDir, panelOpen, chat.busy);
+  const [branchAsked, setBranchAsked] = useState(() => { try { return chatId ? localStorage.getItem(`pheme-branch-ask:${chatId}`) === "off" : false; } catch { return false; } });
+  const dismissBranch = (nextDir?: string) => {
+    try { if (chatId) localStorage.setItem(`pheme-branch-ask:${chatId}`, "off"); } catch { /* private mode */ }
+    setBranchAsked(true);
+    if (nextDir !== undefined) setDirOverride({ dir: nextDir });
+    void git.refresh();
+    onChanged();
+  };
+  const openChanges = () => { if (!panelOpen) togglePanel(); };
   const setDir = async (dir: string | null) => {
     if (!chatId) return;
     const meta = await api.patchChat(chatId, { projectDir: dir });
@@ -115,6 +130,9 @@ export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaul
       )}
       <div className="chat-split">
       <div className="chat-col">
+      {chatId && git.status?.repo && !git.status.problem && (
+        <BranchChip chatId={chatId} status={git.status} busy={chat.busy} onOpenChanges={openChanges} onChanged={() => { void git.refresh(); onChanged(); }} />
+      )}
       {chat.live === "reconnecting" && !offline && <div className="banner warn" role="status">Connection lost. Reconnecting…</div>}
       <Transcript
         chatId={chatId}
@@ -138,6 +156,9 @@ export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaul
           Auto-approve is on. Pheme will not ask before running commands or editing files.
           <button type="button" className="link" onClick={() => onAutoApprove?.(false)}>Switch to Ask</button>
         </div>
+      )}
+      {askBranch && !branchAsked && chat.loaded && chatId && projectDir && git.status?.repo && !git.status.problem && git.status.hasCommits && !chat.events.some((e) => e.type === "user") && (
+        <BranchSetup chatId={chatId} title={chatTitle} status={git.status} busy={chat.busy} onDone={dismissBranch} />
       )}
       <ContextMeter events={chat.events} />
       <Composer
@@ -164,7 +185,7 @@ export function ChatView({ chatId, projectDir: dirProp, model: modelProp, defaul
       />
       </div>
       {chatId && projectDir && panelOpen && (
-        <RightPanel chatId={chatId} dir={projectDir} status={git.status} error={git.error} loading={git.loading} busy={chat.busy} events={chat.events} onRefresh={() => void git.refresh()} />
+        <RightPanel chatId={chatId} dir={projectDir} status={git.status} error={git.error} loading={git.loading} busy={chat.busy} events={chat.events} onOpenChat={onOpenChat} onRefresh={() => { setDirOverride(null); void git.refresh(); onChanged(); }} />
       )}
       </div>
     </section>

@@ -18,6 +18,8 @@ export interface ChatMeta {
   tabOrder?: number;
   /** Folder the engine works in for this chat (and where the Git panel looks). Absolute path. */
   projectDir?: string;
+  /** When projectDir is a linked worktree, the branch it should merge back into. */
+  worktreeBase?: string;
 }
 
 export type ChatEvent =
@@ -86,6 +88,10 @@ export interface Settings {
   userLimit: number;
   /** Hide the live reasoning preview; the finished thinking block stays collapsed. */
   collapseThinking: boolean;
+  /** Show the branch setup card on a new chat that has a git project folder. */
+  askBranch: boolean;
+  /** Parent folder for new worktrees. Empty means a sibling folder named `<repo>-worktrees`. */
+  worktreesRoot: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -103,6 +109,8 @@ export const DEFAULT_SETTINGS: Settings = {
   memoryLimit: 2200,
   userLimit: 1375,
   collapseThinking: false,
+  askBranch: true,
+  worktreesRoot: "",
 };
 
 export interface Usage {

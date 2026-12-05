@@ -37,6 +37,8 @@ export function validSetting(key: keyof Settings, v: unknown): boolean {
   const range = INT_RANGES[key];
   if (range) return Number.isInteger(v) && (v as number) >= range[0] && (v as number) <= range[1];
   if (key === "reasoningEffort") return typeof v === "string" && /^[a-z]{0,20}$/.test(v);
+  // eslint-disable-next-line no-control-regex
+  if (key === "worktreesRoot") return typeof v === "string" && v.length <= 500 && !/[\u0000-\u001f]/.test(v);
   if (typeof v === "string") return v.length <= 200;
   return true;
 }

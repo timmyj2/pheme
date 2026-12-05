@@ -435,6 +435,18 @@ export function SettingsPage({ state, onChange, onClose }: { state: BootstrapSta
             </SettingsPanel>
             <SettingsPanel page="chat">
               <SettingsHeading>Chat</SettingsHeading>
+              <SwitchRow
+                checked={s.askBranch !== false}
+                label="Ask about branch before new chats"
+                description="When a new chat has a git project folder, offer to stay, start a branch, or add a worktree before the first message."
+                onChange={(on) => void set({ askBranch: on })}
+              />
+              <SettingRow
+                id="worktrees-root"
+                title="Worktree folder"
+                description="Empty uses a sibling folder named after the repo. A full path is used instead, and must sit outside the repository."
+                control={<input id="worktrees-root" aria-label="Worktree folder" className="h-7 w-56 rounded border px-2 text-[12px]" defaultValue={s.worktreesRoot ?? ""} onBlur={(e) => { if (e.target.value !== (s.worktreesRoot ?? "")) void set({ worktreesRoot: e.target.value }); }} />}
+              />
               <SettingRow
                 control={<TextSizeSelect />}
                 id="text-size"

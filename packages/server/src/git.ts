@@ -124,6 +124,8 @@ export interface GitStatus {
   hasCommits?: boolean;
   /** On main/master or a detached HEAD: a commit here needs a new branch first. */
   protectedBranch?: boolean;
+  /** This folder is a linked worktree, not the repository's main working folder. */
+  worktree?: boolean;
   /** Subject line of the most recent commit (used to pre-fill a pull request title). */
   lastSubject?: string;
   files: ChangedFile[];
@@ -242,7 +244,10 @@ async function gitStatusNow(cwd: string): Promise<GitStatus> {
   for (const f of parsed.files) if (looksSecret(f.path)) f.risky = true;
   const lastSubject = parsed.hasCommits === false ? undefined : (await runGit(root, ["log", "-1", "--format=%s"])).stdout.trim().slice(0, 256) || undefined;
   const protectedBranch = parsed.detached === true || (!!parsed.branch && PROTECTED.has(parsed.branch));
-  return { repo: true, root, ...parsed, protectedBranch, lastSubject, files: parsed.files, ...(moreFiles ? { moreFiles } : {}) };
+  const gitDir = (await runGit(root, ["rev-parse", "--git-dir"])).stdout.trim();
+  const commonDir = (await runGit(root, ["rev-parse", "--git-common-dir"])).stdout.trim();
+  const worktree = !!gitDir && !!commonDir && path.resolve(root, gitDir) !== path.resolve(root, commonDir);
+  return { repo: true, root, ...parsed, protectedBranch, worktree, lastSubject, files: parsed.files, ...(moreFiles ? { moreFiles } : {}) };
 }
 
 export interface FileDiff {

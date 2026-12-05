@@ -3,11 +3,13 @@ import { applyBackup, backupFileName, createBackup, previewBackup } from "./back
 import { chatToMarkdown, exportFileName, searchLimited } from "./export.ts";
 import { MAX_IMAGE_BYTES, MAX_PER_MESSAGE } from "./attachments.ts";
 import { listDir } from "./files.ts";
-import { gitBranches, gitStashApply, gitStashDrop, gitStashList, gitStashPush, gitSwitch } from "./gitbranch.ts";
+import { gitBranches, gitStartBranch, gitStashApply, gitStashDrop, gitStashList, gitStashPush, gitSwitch } from "./gitbranch.ts";
+import { gitWorktreeAdd, gitWorktreeList, gitWorktreeMerge, gitWorktreePrune, gitWorktreeRemove } from "./gitworktree.ts";
 import { gitCommit, gitCreatePr, gitDiff, gitPrDetail, gitPush, gitRemoteInfo, gitStatus, gitUndo } from "./git.ts";
 import { HttpError } from "./http-error.ts";
 import http from "node:http";
 import os from "node:os";
+import path from "node:path";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import type { App } from "./app.ts";
@@ -197,11 +199,42 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
         if (!meta.projectDir) throw new HttpError(400, "Choose a project folder for this chat first.");
         return json(res, 200, seg[3] === "branches" ? await gitBranches(meta.projectDir) : await gitStashList(meta.projectDir));
       }
-      if (seg[2] === "git" && m === "POST" && ((seg.length === 4 && (seg[3] === "switch" || seg[3] === "stash")) || (seg.length === 5 && seg[3] === "stash" && (seg[4] === "apply" || seg[4] === "drop")))) {
+      if (seg[2] === "git" && m === "GET" && seg.length === 4 && seg[3] === "worktrees") {
+        if (!meta.projectDir) throw new HttpError(400, "Choose a project folder for this chat first.");
+        const chats = app.store.list().map((c) => ({ id: c.id, title: c.title, projectDir: c.projectDir }));
+        return json(res, 200, await gitWorktreeList(meta.projectDir, chats, meta.worktreeBase));
+      }
+      if (seg[2] === "git" && m === "POST" && seg.length === 4 && (seg[3] === "worktree" || seg[3] === "worktrees")) {
+        const dir = meta.projectDir;
+        if (!dir) throw new HttpError(400, "Choose a project folder for this chat first.");
+        if (app.isBusy(id)) throw new HttpError(409, "A reply is running and may still be editing files. Wait for it to finish (or stop it) first.");
+        if (seg[3] === "worktrees") return json(res, 200, await gitWorktreePrune(dir));
+        const parent = app.settings.get().worktreesRoot;
+        const created = await gitWorktreeAdd(dir, { name: String(body.name ?? ""), base: typeof body.base === "string" ? body.base : "", parent });
+        const updated = await app.useWorktree(id, created.path, created.base);
+        return json(res, 200, { ...created, chat: updated });
+      }
+      if (seg[2] === "git" && m === "POST" && seg.length === 5 && seg[3] === "worktree" && (seg[4] === "merge" || seg[4] === "remove")) {
+        const dir = meta.projectDir;
+        if (!dir) throw new HttpError(400, "Choose a project folder for this chat first.");
+        if (app.isBusy(id)) throw new HttpError(409, "A reply is running and may still be editing files. Wait for it to finish (or stop it) first.");
+        if (seg[4] === "merge") return json(res, 200, await gitWorktreeMerge(dir, meta.worktreeBase));
+        const removed = await gitWorktreeRemove(dir, { path: String(body.path ?? dir), stash: body.stash === true, deleteBranch: body.deleteBranch === true });
+        const target = String(body.path ?? dir);
+        for (const chat of app.store.list()) {
+          if (!chat.projectDir) continue;
+          if (path.resolve(chat.projectDir) !== path.resolve(target) && chat.projectDir !== target) continue;
+          if (app.isBusy(chat.id)) throw new HttpError(409, "A chat using that worktree is still replying. Stop it, then remove the worktree.");
+          await app.setProjectDir(chat.id, null);
+        }
+        return json(res, 200, removed);
+      }
+      if (seg[2] === "git" && m === "POST" && ((seg.length === 4 && (seg[3] === "switch" || seg[3] === "stash" || seg[3] === "branch")) || (seg.length === 5 && seg[3] === "stash" && (seg[4] === "apply" || seg[4] === "drop")))) {
         const dir = meta.projectDir;
         if (!dir) throw new HttpError(400, "Choose a project folder for this chat first.");
         if (app.isBusy(id)) throw new HttpError(409, "A reply is running and may still be editing files. Wait for it to finish (or stop it) first.");
         if (seg[3] === "switch") return json(res, 200, await gitSwitch(dir, { name: String(body.name ?? ""), create: body.create === true, stash: body.stash === true }));
+        if (seg[3] === "branch" && seg.length === 4) return json(res, 200, await gitStartBranch(dir, { name: String(body.name ?? ""), base: typeof body.base === "string" ? body.base : "", carry: body.carry === true }));
         if (seg.length === 4) return json(res, 200, await gitStashPush(dir, { message: typeof body.message === "string" ? body.message : "", includeUntracked: body.includeUntracked !== false }));
         if (seg[4] === "apply") return json(res, 200, await gitStashApply(dir, String(body.sha ?? ""), body.drop !== false));
         return json(res, 200, await gitStashDrop(dir, String(body.sha ?? "")));

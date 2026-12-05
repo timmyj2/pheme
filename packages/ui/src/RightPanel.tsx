@@ -17,10 +17,11 @@ interface Props {
   busy: boolean;
   onRefresh: () => void;
   events?: SeqEvent[];
+  onOpenChat?: (id: string) => void;
 }
 
 /** Docked right column (about 209px): the project's file tree and its Git changes, as two tabs at the bottom. */
-export function RightPanel({ chatId, dir, status, error, loading, busy, onRefresh, events = [] }: Props) {
+export function RightPanel({ chatId, dir, status, error, loading, busy, onRefresh, events = [], onOpenChat }: Props) {
   const [tab, setTab] = useState<"files" | "changes" | "items">("files");
   const name = dir ? dir.split(/[\\/]/).filter(Boolean).pop() ?? dir : "Project";
   const count = (status?.files.length ?? 0) + (status?.moreFiles ?? 0);
@@ -47,7 +48,7 @@ export function RightPanel({ chatId, dir, status, error, loading, busy, onRefres
         {tab === "files" ? (
           <FilesPanel chatId={chatId} />
         ) : tab === "changes" ? (
-          <ChangesPanel chatId={chatId} status={status} error={error} loading={loading} onRefresh={onRefresh} busy={busy} />
+          <ChangesPanel chatId={chatId} dir={dir} status={status} error={error} loading={loading} onRefresh={onRefresh} busy={busy} onOpenChat={onOpenChat} />
         ) : (
           <div className="changes-body" data-testid="items-pane" aria-label="Items">
             <p className="small">Files</p>

@@ -430,6 +430,8 @@ export function App() {
               defaultModel={state.settings.model}
               reasoningEffort={state.settings.reasoningEffort}
               collapseThinking={state.settings.collapseThinking}
+              askBranch={state.settings.askBranch !== false}
+              chatTitle={activeChat?.title ?? "New chat"}
               refreshChrome={isRefresh}
               autoApprove={state.settings.autoApproveAll}
               onAutoApprove={(on) => void setSetting({ autoApproveAll: on })}

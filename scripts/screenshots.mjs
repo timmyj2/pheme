@@ -13,7 +13,7 @@ run("npm", ["run", "build"]);
 run("npm", ["run", "visual"]);
 
 // harness name -> README file
-const shots = { chat: "chat", changes: "changes", capabilities: "capabilities", settings: "settings", approval: "approval", appearance: "appearance", activity: "activity", diff: "diff", welcome: "welcome", inbox: "inbox", items: "items", log: "log" };
+const shots = { chat: "chat", changes: "changes", capabilities: "capabilities", settings: "settings", approval: "approval", appearance: "appearance", activity: "activity", diff: "diff", welcome: "welcome", inbox: "inbox", items: "items", log: "log", "branch-setup": "branch-setup", "branch-chip": "branch-chip", worktrees: "worktrees", "branch-dark": "branch-dark" };
 fs.mkdirSync("docs/screenshots", { recursive: true });
 for (const [from, to] of Object.entries(shots)) fs.copyFileSync(`e2e/visual-out/${from}.png`, `docs/screenshots/${to}.png`);
 fs.copyFileSync("e2e/visual-out/chat.png", "docs/screenshot.png");

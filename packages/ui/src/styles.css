@@ -19,6 +19,17 @@ html:not(.dark) .pheme-logo .pheme-mark { color: #119a63; }
 .shell-refresh .icon-rail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-right: 1px solid var(--dt-border); background: var(--dt-sidebar); }
 .shell-refresh .rail-btn { position: relative; display: flex; width: 56px; flex-direction: column; align-items: center; gap: 2px; border: 0; border-radius: 8px; background: transparent; color: var(--dt-muted-foreground); font-size: 9px; padding: 6px 2px; cursor: pointer; }
 .shell-refresh .rail-btn[aria-current="page"] { color: var(--dt-foreground); background: color-mix(in srgb, var(--dt-primary) 16%, transparent); }
+.branch-setup { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; padding: 12px; border: 1px solid var(--dt-border); border-radius: 10px; background: var(--dt-card, var(--dt-background)); }
+.branch-setup-name { margin: 0; font-size: 22px; font-weight: 600; }
+.branch-setup-name.warn, .branch-chip.warn { color: #b45309; }
+.branch-chip-wrap { position: relative; align-self: flex-start; margin: 8px 0 0; }
+.branch-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--dt-border); border-radius: 99px; background: transparent; color: var(--dt-foreground); padding: 2px 10px; cursor: pointer; font-size: 12px; }
+.dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: #b45309; }
+.branch-pop { position: absolute; z-index: 20; top: 28px; left: 0; width: 280px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--dt-border); border-radius: 8px; background: var(--dt-popover, var(--dt-background)); }
+.branch-pop-list { list-style: none; margin: 0; padding: 0; max-height: 160px; overflow: auto; }
+.branch-pop-item { width: 100%; text-align: left; border: 0; background: transparent; color: var(--dt-foreground); cursor: pointer; font-size: 12px; padding: 2px 0; }
+.worktree-list { margin: 8px; }
+.worktree-row { border-top: 1px solid var(--dt-border); padding: 6px 0; }
 .rail-dot { position: absolute; top: 4px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: #e07a2f; }
 .inbox { position: relative; }
 .rail-count { position: absolute; top: 2px; right: 6px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 99px; background: var(--dt-primary); color: var(--dt-primary-foreground); font-size: 9px; line-height: 14px; text-align: center; }
